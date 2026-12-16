@@ -10,18 +10,23 @@ type Trait struct {
 	Key         string       `json:"key"`
 	Name        string       `json:"name"`
 	Breakpoints []Breakpoint `json:"styles"`
+	ImageURL    string       `json:"imageUrl,omitempty"`
 }
 
 // Champion es un campeón del set. Cost es su costo en tienda (1 a 5).
 type Champion struct {
-	Key    string   `json:"key"`
-	Name   string   `json:"name"`
-	Cost   int      `json:"cost"`
-	Traits []string `json:"traits"`
+	Key      string   `json:"key"`
+	Name     string   `json:"name"`
+	Cost     int      `json:"cost"`
+	Traits   []string `json:"traits"`
+	ImageURL string   `json:"imageUrl,omitempty"`
 }
 
 // Catalog contiene los campeones y traits del set, indexados por su key.
+// Set y Patch dicen de qué set y versión de Data Dragon salieron los datos.
 type Catalog struct {
+	Set       int
+	Patch     string
 	Champions map[string]Champion
 	Traits    map[string]Trait
 }

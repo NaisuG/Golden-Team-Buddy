@@ -5,6 +5,7 @@ export namespace catalog {
 	    name: string;
 	    cost: number;
 	    traits: string[];
+	    imageUrl?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Champion(source);
@@ -16,6 +17,7 @@ export namespace catalog {
 	        this.name = source["name"];
 	        this.cost = source["cost"];
 	        this.traits = source["traits"];
+	        this.imageUrl = source["imageUrl"];
 	    }
 	}
 
@@ -90,6 +92,25 @@ export namespace engine {
 		    }
 		    return a;
 		}
+	}
+
+}
+
+export namespace main {
+	
+	export class CatalogInfo {
+	    set: number;
+	    patch: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new CatalogInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.set = source["set"];
+	        this.patch = source["patch"];
+	    }
 	}
 
 }

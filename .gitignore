@@ -13,7 +13,9 @@
 !/frontend/dist/.gitkeep
 
 # ETL
+/scripts/etl/raw/
 /scripts/etl/raw_*.json
+__pycache__/
 
 # Windows
 Thumbs.db
