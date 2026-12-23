@@ -37,6 +37,9 @@ func isReachable(c *catalog.Catalog, key string, owned Owned, level int) bool {
 	if !ok {
 		return false
 	}
+	if champ.Unlockable {
+		return false // no sale en tienda hasta desbloquearlo en la partida
+	}
 	odds, ok := OddsOf(level, champ.Cost)
 	if !ok {
 		return true

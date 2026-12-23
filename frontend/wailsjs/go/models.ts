@@ -6,6 +6,7 @@ export namespace catalog {
 	    cost: number;
 	    traits: string[];
 	    imageUrl?: string;
+	    unlockable?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Champion(source);
@@ -18,6 +19,7 @@ export namespace catalog {
 	        this.cost = source["cost"];
 	        this.traits = source["traits"];
 	        this.imageUrl = source["imageUrl"];
+	        this.unlockable = source["unlockable"];
 	    }
 	}
 

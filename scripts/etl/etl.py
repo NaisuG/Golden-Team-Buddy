@@ -1,16 +1,17 @@
-"""Descarga y limpia los datos de TFT que usa GTB.
+"""Genera los datos de TFT que usa GTB.
 
 Fuentes:
-- Data Dragon (oficial de Riot): qué campeones salen en la tienda del set,
-  con su nombre, costo e imagen.
-- CommunityDragon (extraída de los archivos del juego): los traits de cada
-  campeón y los breakpoints de cada trait, que Data Dragon no incluye.
+- Data Dragon (oficial de Riot): qué campeones tiene el set, con su costo e
+  imagen, y qué traits existen.
+- scripts/etl/set<N>.json (en este repo): los traits de cada campeón, los
+  breakpoints y qué campeones hay que desbloquear. Data Dragon no lo publica, y
+  CommunityDragon no tiene datos desde el Set 19, cuando TFT pasó a su propio
+  cliente. Se revisa a mano en cada set o parche que cambie traits.
 
-Salida: internal/catalog/data/champions.json y traits.json, con el mismo
-formato que lee internal/catalog. El script se detiene con error si las dos
-fuentes no cuadran (un campeón de la tienda que CommunityDragon no conoce, un
-trait que no existe, un color de breakpoint desconocido), para no embeber
-datos rotos en el binario.
+Salida: internal/catalog/data/champions.json y traits.json, con el formato que
+lee internal/catalog. El script se detiene sin escribir nada si las dos fuentes
+no cuadran (un campeón que falta o sobra, un trait que no existe, un color
+desconocido), para no embeber datos rotos en el binario.
 """
 
 import argparse
@@ -25,20 +26,10 @@ DEFAULT_LANGUAGE = "en_US"
 DDRAGON_VERSIONS = "https://ddragon.leagueoflegends.com/api/versions.json"
 DDRAGON_DATA = "https://ddragon.leagueoflegends.com/cdn/{version}/data/{language}/{dataset}.json"
 DDRAGON_IMAGE = "https://ddragon.leagueoflegends.com/cdn/{version}/img/{group}/{file}"
-CDRAGON_TFT = "https://raw.communitydragon.org/{patch}/cdragon/tft/{language}.json"
 
-# Color de cada breakpoint según el número "style" de CommunityDragon. Un
-# número que no esté acá detiene el ETL: mejor fallar que adivinar.
-STYLE_NAMES = {
-    1: "bronze",
-    3: "silver",
-    4: "unique",
-    5: "gold",
-    6: "chromatic",
-}
-
-# CommunityDragon usa un maxUnits enorme para el último breakpoint (sin tope).
-OPEN_ENDED_MAX = 25
+STYLES = {"bronze", "silver", "gold", "chromatic", "unique"}
+SHOP_COSTS = {1, 2, 3, 4, 5}
+SPECIAL_COSTS = {7}
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 RAW_DIR = SCRIPT_DIR / "raw"
@@ -61,207 +52,145 @@ def read_json(path):
 
 
 def write_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
 
-def cdragon_patch(ddragon_version):
-    """16.24.1 -> 16.24 (CommunityDragon publica por major.minor)."""
-    major, minor = ddragon_version.split(".")[:2]
-    return f"{major}.{minor}"
-
-
-def download(version, language, patch):
+def download(version, language):
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    sources = {
-        "ddragon_champions": DDRAGON_DATA.format(version=version, language=language, dataset="tft-champion"),
-        "ddragon_traits": DDRAGON_DATA.format(version=version, language=language, dataset="tft-trait"),
-        "cdragon": CDRAGON_TFT.format(patch=patch, language=language.lower()),
-    }
-    for name, url in sources.items():
+    for name, dataset in (("ddragon_champions", "tft-champion"), ("ddragon_traits", "tft-trait")):
+        url = DDRAGON_DATA.format(version=version, language=language, dataset=dataset)
         print(f"descargando {url}")
         write_json(RAW_DIR / f"{name}.json", fetch_json(url))
-    write_json(RAW_DIR / "meta.json", {"ddragonVersion": version, "cdragonPatch": patch, "language": language})
+    write_json(RAW_DIR / "meta.json", {"ddragonVersion": version, "language": language})
 
 
-def ddragon_image(version, image):
-    if not image or not image.get("full") or not image.get("group"):
+def image_url(version, image, field):
+    """URL de una imagen de Data Dragon, o None si el archivo viene vacío."""
+    if not image or not image.get(field) or not image.get("group"):
         return None
-    return DDRAGON_IMAGE.format(version=version, group=image["group"], file=image["full"])
+    return DDRAGON_IMAGE.format(version=version, group=image["group"], file=image[field])
 
 
-def shop_champions(ddragon, set_number):
-    """Campeones de la tienda del set, según Data Dragon.
-
-    Las claves de tft-champion.json son rutas tipo
-    "Maps/Shipping/Map22/Sets/TFTSet19/Shop/TFT19_Ahri"; el tramo "/Shop/"
-    es lo que separa a los campeones comprables de invocaciones y unidades
-    de modos especiales.
-    """
-    marker = f"/Sets/TFTSet{set_number}/Shop/"
-    prefix = f"TFT{set_number}_"
-    champions = {}
-    for path, entry in ddragon["data"].items():
-        in_set = marker in path or (path.startswith(prefix) and "/" not in path)
-        if not in_set:
-            continue
-        cost = entry.get("cost", entry.get("tier"))
-        champions[entry["id"]] = {"name": entry["name"], "cost": cost, "image": entry.get("image")}
-    return champions
+def check_styles(key, styles):
+    errors = []
+    if not styles:
+        errors.append(f"trait {key}: sin breakpoints")
+    for bp in styles:
+        if bp["style"] not in STYLES:
+            errors.append(f"trait {key}: color desconocido {bp['style']!r}")
+    mins = [bp["min"] for bp in styles]
+    if any(b <= a for a, b in zip(mins, mins[1:])):
+        errors.append(f"trait {key}: breakpoints desordenados o repetidos {mins}")
+    return errors
 
 
-def cdragon_set(cdragon, set_number):
-    """El bloque del set en CommunityDragon.
+def build_catalog(ddragon_champions, ddragon_traits, curated, version):
+    dd_champions = {c["id"]: c for c in ddragon_champions["data"].values()}
+    dd_traits = {t["id"]: t for t in ddragon_traits["data"].values()}
+    cur_champions, cur_traits = curated["champions"], curated["traits"]
+    source = f"set{curated['set']}.json"
 
-    setData trae a veces varias entradas por set (modos de juego); la del
-    modo normal tiene el mutator "TFTSet<n>". Si no está, se usa sets[n].
-    """
-    mutator = f"TFTSet{set_number}"
-    for entry in cdragon.get("setData", []):
-        if entry.get("mutator") == mutator:
-            return entry
-    by_number = cdragon.get("sets", {}).get(str(set_number))
-    if by_number:
-        return by_number
-    raise DataError(f"CommunityDragon no tiene el set {set_number} (mutator {mutator})")
+    errors = []
+    for key in sorted(set(dd_champions) - set(cur_champions)):
+        errors.append(f"{key} ({dd_champions[key]['name']}) está en Data Dragon pero falta en {source}")
+    for key in sorted(set(cur_champions) - set(dd_champions)):
+        errors.append(f"{key} ({cur_champions[key]['name']}) está en {source} pero no en Data Dragon")
 
+    champions, used_traits = [], set()
+    for key in sorted(set(dd_champions) & set(cur_champions)):
+        dd, cur = dd_champions[key], cur_champions[key]
+        unlockable = cur.get("unlockable", False)
+        if not cur["traits"]:
+            errors.append(f"{key} ({cur['name']}) no tiene traits")
+        for trait in cur["traits"]:
+            if trait not in cur_traits:
+                errors.append(f"{key}: trait {trait!r} sin definir en {source}")
+        used_traits.update(cur["traits"])
+        if dd["cost"] not in SHOP_COSTS | SPECIAL_COSTS:
+            errors.append(f"{key} ({cur['name']}) tiene un costo inesperado: {dd['cost']}")
+        elif dd["cost"] in SPECIAL_COSTS and not unlockable:
+            errors.append(f"{key} ({cur['name']}) cuesta {dd['cost']} y no está marcado como desbloqueable")
 
-def clean_trait(raw):
-    breakpoints = []
-    for effect in raw.get("effects", []):
-        style = effect.get("style")
-        if style not in STYLE_NAMES:
-            raise DataError(f"trait {raw['apiName']}: style desconocido {style!r}")
-        max_units = effect.get("maxUnits")
-        breakpoints.append({
-            "style": STYLE_NAMES[style],
-            "min": effect["minUnits"],
-            "max": max_units if max_units is not None and max_units < OPEN_ENDED_MAX else None,
-        })
-    breakpoints.sort(key=lambda bp: bp["min"])
-    if not breakpoints:
-        raise DataError(f"trait {raw['apiName']} no tiene breakpoints")
-    return {"key": raw["apiName"], "name": raw["name"], "styles": breakpoints}
-
-
-def build_catalog(ddragon_champions, ddragon_traits, cdragon, set_number, version):
-    shop = shop_champions(ddragon_champions, set_number)
-    if not shop:
-        raise DataError(f"Data Dragon no tiene campeones de tienda para el set {set_number}")
-
-    tft_set = cdragon_set(cdragon, set_number)
-    cd_champions = {c["apiName"]: c for c in tft_set["champions"]}
-
-    # Los campeones de CommunityDragon nombran sus traits por nombre visible,
-    # no por apiName, así que se arma el puente nombre -> trait.
-    traits_by_name = {}
-    duplicated = set()
-    for raw in tft_set["traits"]:
-        if raw["name"] in traits_by_name:
-            duplicated.add(raw["name"])
-        traits_by_name[raw["name"]] = raw
-
-    ddragon_trait_images = {
-        entry["id"]: ddragon_image(version, entry.get("image"))
-        for entry in ddragon_traits.get("data", {}).values()
-    }
-
-    errors, warnings = [], []
-    champions, used_traits = [], {}
-    for key in sorted(shop):
-        dd = shop[key]
-        cd = cd_champions.get(key)
-        if cd is None:
-            errors.append(f"{key} ({dd['name']}) está en la tienda de Data Dragon pero no en CommunityDragon")
-            continue
-        if cd.get("cost") != dd["cost"]:
-            warnings.append(f"{key}: costo {dd['cost']} en Data Dragon y {cd.get('cost')} en CommunityDragon; se usa Data Dragon")
-
-        trait_keys = []
-        for trait_name in cd.get("traits", []):
-            if trait_name in duplicated:
-                errors.append(f"{key}: el trait '{trait_name}' tiene más de una definición en CommunityDragon")
-                continue
-            raw = traits_by_name.get(trait_name)
-            if raw is None:
-                errors.append(f"{key}: trait '{trait_name}' no existe en CommunityDragon")
-                continue
-            trait_keys.append(raw["apiName"])
-            used_traits[raw["apiName"]] = raw
-
-        if not trait_keys:
-            errors.append(f"{key} ({dd['name']}) no tiene traits")
-        if dd["cost"] not in (1, 2, 3, 4, 5):
-            errors.append(f"{key} ({dd['name']}) tiene costo {dd['cost']}, se esperaba 1 a 5")
-
-        champions.append({
+        champion = {
             "key": key,
-            "name": dd["name"],
+            "name": cur["name"],
             "cost": dd["cost"],
-            "traits": trait_keys,
-            "imageUrl": ddragon_image(version, dd.get("image")),
-        })
+            "traits": cur["traits"],
+            "imageUrl": image_url(version, dd.get("image"), "icon"),
+        }
+        if unlockable:
+            champion["unlockable"] = True
+        champions.append(champion)
 
     traits = []
-    for key in sorted(used_traits):
-        try:
-            trait = clean_trait(used_traits[key])
-        except DataError as e:
-            errors.append(str(e))
-            continue
-        trait["imageUrl"] = ddragon_trait_images.get(key)
-        traits.append(trait)
+    for key in sorted(cur_traits):
+        cur = cur_traits[key]
+        if key not in dd_traits:
+            errors.append(f"trait {key} ({cur['name']}) está en {source} pero no en Data Dragon")
+        if key not in used_traits:
+            errors.append(f"trait {key} ({cur['name']}) no lo tiene ningún campeón")
+        errors.extend(check_styles(key, cur["styles"]))
+        traits.append({
+            "key": key,
+            "name": cur["name"],
+            "styles": cur["styles"],
+            "imageUrl": image_url(version, dd_traits.get(key, {}).get("image"), "full"),
+        })
 
     if errors:
         raise DataError("\n".join(errors))
-    return champions, traits, warnings
+    return champions, traits
 
 
-def report(champions, traits, warnings):
+def report(champions, traits):
     print(f"\n{len(champions)} campeones, {len(traits)} traits")
     by_cost = {}
     for c in champions:
         by_cost[c["cost"]] = by_cost.get(c["cost"], 0) + 1
     print("por costo: " + ", ".join(f"{cost}: {n}" for cost, n in sorted(by_cost.items())))
+    print(f"desbloqueables: {sum(1 for c in champions if c.get('unlockable'))}")
     print("\ntraits (revisa los breakpoints contra el juego):")
-    for t in traits:
+    for t in sorted(traits, key=lambda t: t["name"]):
         steps = " / ".join(f"{bp['min']} {bp['style']}" for bp in t["styles"])
-        print(f"  {t['name']:<24} {steps}")
-    for w in warnings:
-        print(f"aviso: {w}")
+        print(f"  {t['name']:<20} {steps}")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Descarga y limpia los datos de TFT para GTB.")
+    parser = argparse.ArgumentParser(description="Genera los datos de TFT para GTB.")
     parser.add_argument("--set", type=int, default=DEFAULT_SET, help=f"número de set (default {DEFAULT_SET})")
     parser.add_argument("--language", default=DEFAULT_LANGUAGE, help="idioma de Data Dragon, ej. en_US o es_MX")
     parser.add_argument("--version", help="versión de Data Dragon (default: la más reciente)")
     parser.add_argument("--offline", action="store_true", help="usa los archivos de scripts/etl/raw/ sin descargar")
     args = parser.parse_args(argv)
 
-    if not args.offline:
-        version = args.version or fetch_json(DDRAGON_VERSIONS)[0]
-        download(version, args.language, cdragon_patch(version))
+    curated_path = SCRIPT_DIR / f"set{args.set}.json"
+    if not curated_path.exists():
+        print(f"falta {curated_path}: crea los traits y breakpoints del set {args.set}", file=sys.stderr)
+        return 1
 
-    meta = read_json(RAW_DIR / "meta.json")
+    if not args.offline:
+        download(args.version or fetch_json(DDRAGON_VERSIONS)[0], args.language)
+
+    curated = read_json(curated_path)
+    version = read_json(RAW_DIR / "meta.json")["ddragonVersion"]
     try:
-        champions, traits, warnings = build_catalog(
+        champions, traits = build_catalog(
             read_json(RAW_DIR / "ddragon_champions.json"),
             read_json(RAW_DIR / "ddragon_traits.json"),
-            read_json(RAW_DIR / "cdragon.json"),
-            args.set,
-            meta["ddragonVersion"],
+            curated,
+            version,
         )
     except DataError as e:
         print(f"los datos no cuadran, no se escribió nada:\n{e}", file=sys.stderr)
         return 1
 
-    header = {"set": args.set, "patch": meta["ddragonVersion"]}
+    header = {"set": curated["set"], "patch": curated["patch"], "dataDragon": version}
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     write_json(OUTPUT_DIR / "champions.json", {**header, "champions": champions})
     write_json(OUTPUT_DIR / "traits.json", {**header, "traits": traits})
-    report(champions, traits, warnings)
+    report(champions, traits)
     return 0
 
 

@@ -41,14 +41,15 @@ func loadFromBytes(champData, traitData []byte) (*Catalog, error) {
 	return c, nil
 }
 
-// Validate revisa que el catálogo sea coherente: costos de 1 a 5, traits
+// Validate revisa que el catálogo sea coherente: costos válidos, traits
 // que existen, y breakpoints ordenados de menor a mayor (el puntaje del
 // motor depende de ese orden). Devuelve todos los problemas, ordenados.
 func (c *Catalog) Validate() []error {
 	var problems []string
 	for key, champ := range c.Champions {
-		if champ.Cost < 1 || champ.Cost > 5 {
-			problems = append(problems, fmt.Sprintf("%s: costo %d fuera de 1 a 5", key, champ.Cost))
+		validCost := (champ.Cost >= 1 && champ.Cost <= 5) || (champ.Cost == 7 && champ.Unlockable)
+		if !validCost {
+			problems = append(problems, fmt.Sprintf("%s: costo %d inválido (1 a 5, o 7 si es desbloqueable)", key, champ.Cost))
 		}
 		if len(champ.Traits) == 0 {
 			problems = append(problems, fmt.Sprintf("%s: no tiene traits", key))

@@ -40,6 +40,37 @@ func TestIsReachableIgnoresOwnedRegardlessOfCost(t *testing.T) {
 	}
 }
 
+// Un campeón desbloqueable no sale en tienda al empezar, así que el motor no
+// lo sugiere salvo que el jugador ya lo tenga. Cubre también los de costo 7,
+// que no figuran en la tabla de probabilidades.
+func TestIsReachableSkipsUnlockableUnlessOwned(t *testing.T) {
+	c := catalog.New()
+	c.Champions["Locked"] = catalog.Champion{Key: "Locked", Cost: 1, Unlockable: true}
+	c.Champions["Special"] = catalog.Champion{Key: "Special", Cost: 7, Unlockable: true}
+
+	owned := NewOwned(board.Board{Champions: []string{"Locked"}}, board.Bench{Champions: []string{"Special"}})
+	for _, key := range []string{"Locked", "Special"} {
+		if isReachable(c, key, Owned{}, 10) {
+			t.Errorf("%s: no debería ser alcanzable sin tenerlo", key)
+		}
+		if !isReachable(c, key, owned, 1) {
+			t.Errorf("%s: debería ser alcanzable si ya lo tiene", key)
+		}
+	}
+}
+
+func TestShopOddsAddUpToOne(t *testing.T) {
+	for level, byCost := range ShopOddsByLevel {
+		sum := 0.0
+		for _, p := range byCost {
+			sum += p
+		}
+		if sum < 0.999 || sum > 1.001 {
+			t.Errorf("nivel %d: las probabilidades suman %v", level, sum)
+		}
+	}
+}
+
 func TestRankedCandidatesPicksDoubleBreakpoint(t *testing.T) {
 	c := catalog.New()
 	c.Traits["X"] = catalog.Trait{Key: "X", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 2}}}

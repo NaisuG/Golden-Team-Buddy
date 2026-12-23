@@ -13,17 +13,20 @@ type Trait struct {
 	ImageURL    string       `json:"imageUrl,omitempty"`
 }
 
-// Champion es un campeón del set. Cost es su costo en tienda (1 a 5).
+// Champion es un campeón del set. Cost es su costo en tienda: 1 a 5, o 7 para
+// los especiales. Unlockable indica que no sale en tienda hasta cumplir su
+// condición dentro de la partida.
 type Champion struct {
-	Key      string   `json:"key"`
-	Name     string   `json:"name"`
-	Cost     int      `json:"cost"`
-	Traits   []string `json:"traits"`
-	ImageURL string   `json:"imageUrl,omitempty"`
+	Key        string   `json:"key"`
+	Name       string   `json:"name"`
+	Cost       int      `json:"cost"`
+	Traits     []string `json:"traits"`
+	ImageURL   string   `json:"imageUrl,omitempty"`
+	Unlockable bool     `json:"unlockable,omitempty"`
 }
 
 // Catalog contiene los campeones y traits del set, indexados por su key.
-// Set y Patch dicen de qué set y versión de Data Dragon salieron los datos.
+// Set y Patch dicen a qué set y parche de TFT corresponden los datos.
 type Catalog struct {
 	Set       int
 	Patch     string

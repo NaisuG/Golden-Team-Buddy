@@ -54,6 +54,7 @@ func TestValidateFindsProblems(t *testing.T) {
 	c.Traits["Unsorted"] = Trait{Key: "Unsorted", Breakpoints: []Breakpoint{{Min: 4}, {Min: 2}}}
 	c.Champions["Ok"] = Champion{Key: "Ok", Cost: 1, Traits: []string{"Good"}}
 	c.Champions["BadCost"] = Champion{Key: "BadCost", Cost: 7, Traits: []string{"Good"}}
+	c.Champions["Special"] = Champion{Key: "Special", Cost: 7, Unlockable: true, Traits: []string{"Good"}}
 	c.Champions["Ghost"] = Champion{Key: "Ghost", Cost: 2, Traits: []string{"Missing"}}
 
 	errs := c.Validate()

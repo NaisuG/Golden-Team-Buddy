@@ -18,7 +18,7 @@ El motor (`internal/engine`) arma las composiciones con un beam search. Cada lí
 2. Campeones del tablero que aportan a un trait activo (la banca no tiene preferencia, solo cuenta como gratis).
 3. Sinergia promedio entre pares de campeones: similitud coseno entre vectores multi-hot de traits (vectores construidos a partir de los traits de cada campeón, no embeddings entrenados).
 
-Solo se consideran campeones que pueden aparecer en tienda al nivel actual.
+Solo se consideran campeones que pueden aparecer en tienda al nivel actual. Los que hay que desbloquear durante la partida solo entran si ya los tienes.
 
 ## Estructura
 
@@ -47,7 +47,7 @@ python -m unittest discover -s scripts/etl
 wails build
 ```
 
-Probar el motor por consola, con o sin tablero inicial (keys del catálogo, con la forma `TFT19_<Campeón>`):
+Probar el motor por consola, con o sin tablero inicial (keys del catálogo, ej. `DA_Sett19`):
 
 ```bash
 go run ./cmd/checkdata [key ...]
@@ -60,7 +60,9 @@ Puntos abiertos del motor, que se abordan en el revamp:
 - Lo que ya tienes en el tablero pesa poco frente a la fuerza de traits, así que muchas veces sugiere cambiar casi todo.
 - El puntaje de un trait depende de cuántos breakpoints tiene y no de su color (bronce, plata, oro, cromático).
 - El nivel se calcula a partir de la cantidad de campeones en el tablero, en vez de ser un dato propio.
-- Traits que cambian en cada partida usan breakpoints genéricos.
+- K/DA cuenta niveles de estrella y no campeones; hoy se cuenta un punto por campeón.
+- Los campeones desbloqueables no se sugieren, aunque estés cerca de cumplir su condición.
+- Baron Nashor ocupa dos espacios del equipo y hoy cuenta como uno.
 
 ## Datos
 
@@ -68,16 +70,17 @@ El catálogo va embebido en el binario (`internal/catalog/data/`), así que la a
 
 ```bash
 python scripts/etl/etl.py            # set 19, última versión de Data Dragon
-python scripts/etl/etl.py --set 20   # al cambiar de set
 python scripts/etl/etl.py --offline  # rehace la salida con lo ya descargado en scripts/etl/raw/
 ```
 
 Fuentes:
 
-- [Data Dragon](https://developer.riotgames.com/docs/tft), oficial de Riot: qué campeones salen en la tienda del set, con su nombre, costo e imagen.
-- [CommunityDragon](https://www.communitydragon.org), extraída de los archivos del juego (no oficial): los traits de cada campeón y los breakpoints, que Data Dragon no publica.
+- [Data Dragon](https://developer.riotgames.com/docs/tft), oficial de Riot: campeones del set, costo, imágenes y lista de traits.
+- `scripts/etl/set19.json`, mantenido en este repo: los traits de cada campeón, los breakpoints y qué campeones hay que desbloquear. Riot no publica esos datos, y CommunityDragon no los tiene desde el Set 19, cuando TFT pasó a su propio cliente. Las páginas usadas para armarlo y contrastarlo están en el campo `sources`.
 
-El ETL cruza las dos fuentes y no escribe nada si no cuadran (un campeón de la tienda que CommunityDragon no conoce, un trait inexistente, un color de breakpoint desconocido). Al terminar imprime la tabla de breakpoints para revisarla contra el juego. Además, un test de Go (`TestEmbeddedCatalogIsValid`) valida el catálogo embebido en cada build.
+El ETL cruza las dos fuentes y no escribe nada si no cuadran (un campeón que falta o sobra, un trait inexistente, un color desconocido). Al terminar imprime la tabla de breakpoints para revisarla contra el juego. Además, un test de Go (`TestEmbeddedCatalogIsValid`) valida el catálogo embebido.
+
+Para un set nuevo: crear `scripts/etl/set<N>.json` y correr `etl.py --set <N>`. Si un parche cambia un trait, basta con editar ese archivo y volver a correr el ETL.
 
 ## Cumplimiento con las políticas de Riot
 

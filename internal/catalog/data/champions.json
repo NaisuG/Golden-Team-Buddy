@@ -1,771 +1,983 @@
 {
-  "season": "set17",
+  "set": 19,
+  "patch": "19.2",
+  "dataDragon": "16.24.1",
   "champions": [
     {
-      "key": "Aatrox",
-      "ingameKey": "TFT17_Aatrox",
-      "name": "Aatrox",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Aatrox.jpg",
+      "key": "DA_19_Ahri",
+      "name": "Ahri",
+      "cost": 4,
       "traits": [
-        "NOVA",
-        "Bastion"
+        "DA_KDA19",
+        "DA_Choreographer19"
       ],
-      "role": "ADTank",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_19_Ahri.png"
     },
     {
-      "key": "Akali",
-      "ingameKey": "TFT17_Akali",
-      "name": "Akali",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Akali.jpg",
+      "key": "DA_AkaliKDA19",
+      "name": "Akali (K/DA)",
+      "cost": 5,
       "traits": [
-        "NOVA",
-        "Marauder"
+        "DA_KDA19"
       ],
-      "role": "ADFighter",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_AkaliKDA19.png",
+      "unlockable": true
     },
     {
-      "key": "AurelionSol",
-      "ingameKey": "TFT17_AurelionSol",
-      "name": "Aurelion Sol",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_AurelionSol.jpg",
+      "key": "DA_Akali_TrueDamage19",
+      "name": "Akali (True Damage)",
+      "cost": 5,
       "traits": [
-        "Mecha",
-        "Channeler"
+        "DA_TrueDamage19",
+        "DA_Akali_TrueDamage19_UniqueTrait"
       ],
-      "role": "APCaster",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Akali_TrueDamage19.png",
+      "unlockable": true
     },
     {
-      "key": "Aurora",
-      "ingameKey": "TFT17_Aurora",
+      "key": "DA_Alistar19",
+      "name": "Alistar",
+      "cost": 4,
+      "traits": [
+        "DA_Alistar19_UniqueTrait"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alistar19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Alune19",
+      "name": "Alune",
+      "cost": 4,
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Manager19",
+        "DA_Prodigy19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Amumu19",
+      "name": "Amumu",
+      "cost": 3,
+      "traits": [
+        "DA_Amumu19_UniqueTrait"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Amumu19.png"
+    },
+    {
+      "key": "DA_Annie19",
+      "name": "Annie",
+      "cost": 2,
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Arcanist19",
+        "DA_Juggernaut19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Annie19.png"
+    },
+    {
+      "key": "DA_Aphelios19",
+      "name": "Aphelios",
+      "cost": 5,
+      "traits": [
+        "DA_Heartsteel19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aphelios19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Ashe19",
+      "name": "Ashe",
+      "cost": 2,
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Swiftstriker19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ashe19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Aurora19",
       "name": "Aurora",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Aurora.jpg",
+      "cost": 4,
       "traits": [
-        "Anima",
-        "Voyager"
+        "DA_IonicSpark19",
+        "DA_Renegade19"
       ],
-      "role": "APCaster",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aurora19.png"
     },
     {
-      "key": "Bard",
-      "ingameKey": "TFT17_Bard",
+      "key": "DA_Bard19",
       "name": "Bard",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Bard.jpg",
+      "cost": 3,
       "traits": [
-        "Meeple",
-        "Channeler"
+        "DA_Jazz19",
+        "DA_Swiftstriker19"
       ],
-      "role": "APCaster",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Bard19.png"
     },
     {
-      "key": "BelVeth",
-      "ingameKey": "TFT17_Belveth",
-      "name": "Bel'Veth",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Belveth.jpg",
+      "key": "DA_BaronNashor19",
+      "name": "Baron Nashor",
+      "cost": 7,
       "traits": [
-        "Primordian",
-        "Challenger",
-        "Marauder"
+        "DA_BaronNashor19_UniqueTrait"
       ],
-      "role": "ADFighter",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_BaronNashor19.png",
+      "unlockable": true
     },
     {
-      "key": "Blitzcrank",
-      "ingameKey": "TFT17_Blitzcrank",
-      "name": "Blitzcrank",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Blitzcrank.jpg",
+      "key": "DA_Braum19",
+      "name": "Braum",
+      "cost": 3,
       "traits": [
-        "SpaceGroove",
-        "Vanguard",
-        "PartyAnimal"
+        "DA_Illbeats19",
+        "DA_Juggernaut19"
       ],
-      "role": "APFighter",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Braum19.png"
     },
     {
-      "key": "Briar",
-      "ingameKey": "TFT17_Briar",
+      "key": "DA_Briar19",
       "name": "Briar",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Briar.jpg",
+      "cost": 3,
       "traits": [
-        "Anima",
-        "Primordian",
-        "Rogue"
+        "DA_IonicSpark19",
+        "DA_Mosher19"
       ],
-      "role": "ADFighter",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Briar19.png"
     },
     {
-      "key": "Caitlyn",
-      "ingameKey": "TFT17_Caitlyn",
-      "name": "Caitlyn",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Caitlyn.jpg",
+      "key": "DA_Camille19",
+      "name": "Camille",
+      "cost": 2,
       "traits": [
-        "NOVA",
-        "Fateweaver"
+        "DA_DemonVision19",
+        "DA_Mosher19"
       ],
-      "role": "ADSpecialist",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Camille19.png"
     },
     {
-      "key": "ChoGath",
-      "ingameKey": "TFT17_Chogath",
-      "name": "Cho'Gath",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Chogath.jpg",
+      "key": "DA_DrMundo19",
+      "name": "Dr. Mundo",
+      "cost": 5,
       "traits": [
-        "DarkStar",
-        "Brawler"
+        "DA_DrMundo19_UniqueTrait",
+        "DA_Manager19"
       ],
-      "role": "APTank",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_DrMundo19.png"
     },
     {
-      "key": "Corki",
-      "ingameKey": "TFT17_Corki",
-      "name": "Corki",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Corki.jpg",
+      "key": "DA_Draven19",
+      "name": "Draven",
+      "cost": 3,
       "traits": [
-        "Meeple",
-        "Fateweaver"
+        "DA_Illbeats19",
+        "DA_Trickshot19"
       ],
-      "role": "ADCaster",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Draven19.png"
     },
     {
-      "key": "Diana",
-      "ingameKey": "TFT17_Diana",
-      "name": "Diana",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Diana.jpg",
+      "key": "DA_Ekko19",
+      "name": "Ekko",
+      "cost": 3,
       "traits": [
-        "Arbiter",
-        "Challenger"
+        "DA_TrueDamage19",
+        "DA_Juggernaut19",
+        "DA_Prodigy19"
       ],
-      "role": "APFighter",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ekko19.png"
     },
     {
-      "key": "Ezreal",
-      "ingameKey": "TFT17_Ezreal",
+      "key": "DA_Elise19",
+      "name": "Elise",
+      "cost": 1,
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Frontman19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Elise19.png"
+    },
+    {
+      "key": "DA_Evelynn19",
+      "name": "Evelynn",
+      "cost": 3,
+      "traits": [
+        "DA_KDA19",
+        "DA_Renegade19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Evelynn19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Ezreal19",
       "name": "Ezreal",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Ezreal.jpg",
+      "cost": 2,
       "traits": [
-        "Timebreaker",
-        "Sniper"
+        "DA_Heartsteel19",
+        "DA_Encore19"
       ],
-      "role": "ADCaster",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ezreal19.png"
     },
     {
-      "key": "Fiora",
-      "ingameKey": "TFT17_Fiora",
-      "name": "Fiora",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Fiora.jpg",
+      "key": "DA_Galio19",
+      "name": "Galio",
+      "cost": 3,
       "traits": [
-        "Anima",
-        "Marauder",
-        "DivineDuelist"
+        "DA_Jazz19",
+        "DA_Frontman19"
       ],
-      "role": "ADFighter",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Galio19.png"
     },
     {
-      "key": "Fizz",
-      "ingameKey": "TFT17_Fizz",
-      "name": "Fizz",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Fizz.jpg",
+      "key": "DA_Garen19",
+      "name": "Garen",
+      "cost": 4,
       "traits": [
-        "Meeple",
-        "Rogue"
+        "DA_Garen19_UniqueTrait",
+        "DA_Choreographer19"
       ],
-      "role": "APReaper",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Garen19.png"
     },
     {
-      "key": "Gnar",
-      "ingameKey": "TFT17_Gnar",
+      "key": "DA_Gnar19",
       "name": "Gnar",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Gnar.jpg",
+      "cost": 1,
       "traits": [
-        "Meeple",
-        "Brawler",
-        "Sniper"
+        "DA_Pentakill19",
+        "DA_Trickshot19"
       ],
-      "role": "ADSpecialist",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gnar19.png"
     },
     {
-      "key": "Gragas",
-      "ingameKey": "TFT17_Gragas",
+      "key": "DA_Gragas19",
       "name": "Gragas",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Gragas.jpg",
+      "cost": 2,
       "traits": [
-        "Psionic",
-        "Brawler"
+        "DA_KDA19",
+        "DA_Juggernaut19"
       ],
-      "role": "APTank",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gragas19.png"
     },
     {
-      "key": "Graves",
-      "ingameKey": "TFT17_Graves",
+      "key": "DA_Graves19",
       "name": "Graves",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Graves.jpg",
+      "cost": 4,
       "traits": [
-        "FactoryNew"
+        "DA_OceanSong19",
+        "DA_Renegade19"
       ],
-      "role": "ADCarry",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Graves19.png"
     },
     {
-      "key": "Gwen",
-      "ingameKey": "TFT17_Gwen",
+      "key": "DA_Gwen19",
       "name": "Gwen",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Gwen.jpg",
+      "cost": 5,
       "traits": [
-        "SpaceGroove",
-        "Rogue"
+        "DA_IonicSpark19",
+        "DA_Gwen19_UniqueTrait"
       ],
-      "role": "APReaper",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gwen19.png",
+      "unlockable": true
     },
     {
-      "key": "Illaoi",
-      "ingameKey": "TFT17_Illaoi",
+      "key": "DA_Illaoi19",
       "name": "Illaoi",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Illaoi.jpg",
+      "cost": 2,
       "traits": [
-        "Anima",
-        "Shepherd",
-        "Vanguard"
+        "DA_Illbeats19",
+        "DA_Frontman19"
       ],
-      "role": "APTank",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Illaoi19.png"
     },
     {
-      "key": "Jax",
-      "ingameKey": "TFT17_Jax",
+      "key": "DA_Janna19",
+      "name": "Janna",
+      "cost": 5,
+      "traits": [
+        "DA_Janna19_UniqueTrait",
+        "DA_Heavenscale19",
+        "DA_Prodigy19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Janna19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Jax19",
       "name": "Jax",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Jax.jpg",
+      "cost": 2,
       "traits": [
-        "Stargazer",
-        "Bastion"
+        "DA_EDM19",
+        "DA_Bodyguard19",
+        "DA_Swiftstriker19"
       ],
-      "role": "APTank",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jax19.png"
     },
     {
-      "key": "Jhin",
-      "ingameKey": "TFT17_Jhin",
+      "key": "DA_Jhin19",
       "name": "Jhin",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Jhin.jpg",
+      "cost": 4,
       "traits": [
-        "DarkStar",
-        "Sniper",
-        "Eradicator"
+        "DA_Virtuosos19",
+        "DA_Encore19"
       ],
-      "role": "ADCarry",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jhin19.png"
     },
     {
-      "key": "Jinx",
-      "ingameKey": "TFT17_Jinx",
+      "key": "DA_Jinx19",
       "name": "Jinx",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Jinx.jpg",
+      "cost": 4,
       "traits": [
-        "Anima",
-        "Challenger"
+        "DA_IonicSpark19",
+        "DA_Hitmaker19"
       ],
-      "role": "ADCarry",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jinx19.png",
+      "unlockable": true
     },
     {
-      "key": "KaiSa",
-      "ingameKey": "TFT17_Kaisa",
+      "key": "DA_KSante19",
+      "name": "K'Sante",
+      "cost": 3,
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Bodyguard19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_KSante19.png"
+    },
+    {
+      "key": "DA_Kaisa19",
       "name": "Kai'Sa",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Kaisa.jpg",
+      "cost": 3,
       "traits": [
-        "DarkStar",
-        "Rogue"
+        "DA_KDA19",
+        "DA_Trickshot19"
       ],
-      "role": "ADCaster",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kaisa19.png"
     },
     {
-      "key": "Karma",
-      "ingameKey": "TFT17_Karma",
-      "name": "Karma",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Karma.jpg",
+      "key": "DA_Karthus19",
+      "name": "Karthus",
+      "cost": 2,
       "traits": [
-        "DarkStar",
-        "Voyager"
+        "DA_Pentakill19",
+        "DA_Arcanist19"
       ],
-      "role": "APCaster",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Karthus19.png"
     },
     {
-      "key": "Kindred",
-      "ingameKey": "TFT17_Kindred",
-      "name": "Kindred",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Kindred.jpg",
+      "key": "DA_Katarina19",
+      "name": "Katarina",
+      "cost": 1,
       "traits": [
-        "NOVA",
-        "Challenger"
+        "DA_Virtuosos19",
+        "DA_Mosher19"
       ],
-      "role": "ADCarry",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Katarina19.png"
     },
     {
-      "key": "Leblanc",
-      "ingameKey": "TFT17_Leblanc",
-      "name": "LeBlanc",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Leblanc.jpg",
+      "key": "DA_Kayle19",
+      "name": "Kayle",
+      "cost": 4,
       "traits": [
-        "Arbiter",
-        "Shepherd"
+        "DA_Pentakill19",
+        "DA_Swiftstriker19"
       ],
-      "role": "APCarry",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayle19.png",
+      "unlockable": true
     },
     {
-      "key": "Leona",
-      "ingameKey": "TFT17_Leona",
+      "key": "DA_Kayn19",
+      "name": "Kayn",
+      "cost": 1,
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Mosher19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayn19.png"
+    },
+    {
+      "key": "DA_Kennen19",
+      "name": "Kennen",
+      "cost": 1,
+      "traits": [
+        "DA_TrueDamage19",
+        "DA_Bodyguard19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kennen19.png"
+    },
+    {
+      "key": "DA_Kobuko19",
+      "name": "Kobuko",
+      "cost": 1,
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Frontman19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_LeeSin19",
+      "name": "Lee Sin",
+      "cost": 5,
+      "traits": [
+        "DA_Heavenscale19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_LeeSin19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Leona19",
       "name": "Leona",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Leona.jpg",
+      "cost": 4,
       "traits": [
-        "Arbiter",
-        "Vanguard"
+        "DA_KDA19",
+        "DA_Bodyguard19",
+        "DA_Manager19"
       ],
-      "role": "APTank",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Leona19.png"
     },
     {
-      "key": "Lissandra",
-      "ingameKey": "TFT17_Lissandra",
-      "name": "Lissandra",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Lissandra.jpg",
+      "key": "DA_Lillia19",
+      "name": "Lillia",
+      "cost": 1,
       "traits": [
-        "DarkStar",
-        "Replicator",
-        "Shepherd"
+        "DA_KDA19",
+        "DA_Bodyguard19"
       ],
-      "role": "APCaster",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lillia19.png"
     },
     {
-      "key": "Lulu",
-      "ingameKey": "TFT17_Lulu",
+      "key": "DA_Locke19",
+      "name": "Locke",
+      "cost": 4,
+      "traits": [
+        "DA_DemonVision19",
+        "DA_Swiftstriker19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Locke19.png"
+    },
+    {
+      "key": "DA_Lucian19",
+      "name": "Lucian",
+      "cost": 2,
+      "traits": [
+        "DA_Jazz19",
+        "DA_Hitmaker19",
+        "DA_Encore19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lucian19.png"
+    },
+    {
+      "key": "DA_Lulu19",
       "name": "Lulu",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Lulu.jpg",
+      "cost": 2,
       "traits": [
-        "Stargazer",
-        "Replicator"
+        "DA_GlitterBomb19",
+        "DA_Choreographer19"
       ],
-      "role": "APCaster",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lulu19.png",
+      "unlockable": true
     },
     {
-      "key": "Maokai",
-      "ingameKey": "TFT17_Maokai",
-      "name": "Maokai",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Maokai.jpg",
+      "key": "DA_Lux19",
+      "name": "Lux",
+      "cost": 2,
       "traits": [
-        "NOVA",
-        "Brawler"
+        "DA_IonicSpark19",
+        "DA_Prodigy19"
       ],
-      "role": "APTank",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lux19.png"
     },
     {
-      "key": "MasterYi",
-      "ingameKey": "TFT17_MasterYi",
-      "name": "Master Yi",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_MasterYi.jpg",
+      "key": "DA_Malzahar19",
+      "name": "Malzahar",
+      "cost": 3,
       "traits": [
-        "Psionic",
-        "Marauder"
+        "DA_Malzahar19_UniqueTrait",
+        "DA_Prodigy19"
       ],
-      "role": "ADFighter",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Malzahar19.png"
     },
     {
-      "key": "Meepsie",
-      "ingameKey": "TFT17_IvernMinion",
-      "name": "Meepsie",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_IvernMinion.jpg",
+      "key": "DA_Mel19",
+      "name": "Mel",
+      "cost": 4,
       "traits": [
-        "Meeple",
-        "Shepherd",
-        "Voyager"
+        "DA_RnB19",
+        "DA_Arcanist19"
       ],
-      "role": "APTank",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mel19.png"
     },
     {
-      "key": "Milio",
-      "ingameKey": "TFT17_Milio",
-      "name": "Milio",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Milio.jpg",
-      "traits": [
-        "Timebreaker",
-        "Fateweaver"
-      ],
-      "role": "APCaster",
-      "cost": 2
-    },
-    {
-      "key": "MissFortune",
-      "ingameKey": "TFT17_MissFortune",
+      "key": "DA_MissFortune19",
       "name": "Miss Fortune",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_MissFortune.jpg",
+      "cost": 5,
       "traits": [
-        "GunGoddess"
+        "DA_MissFortune19_UniqueTrait",
+        "DA_Hitmaker19"
       ],
-      "role": "ADCaster",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_MissFortune19.png"
     },
     {
-      "key": "Mordekaiser",
-      "ingameKey": "TFT17_Mordekaiser",
+      "key": "DA_Mordekaiser19",
       "name": "Mordekaiser",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Mordekaiser.jpg",
+      "cost": 5,
       "traits": [
-        "DarkStar",
-        "Channeler",
-        "Vanguard"
+        "DA_Pentakill19"
       ],
-      "role": "APTank",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mordekaiser19.png",
+      "unlockable": true
     },
     {
-      "key": "Morgana",
-      "ingameKey": "TFT17_Morgana",
-      "name": "Morgana",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Morgana.jpg",
-      "traits": [
-        "Channeler",
-        "DarkLady"
-      ],
-      "role": "APTank",
-      "cost": 4
-    },
-    {
-      "key": "Nami",
-      "ingameKey": "TFT17_Nami",
-      "name": "Nami",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Nami.jpg",
-      "traits": [
-        "SpaceGroove",
-        "Replicator"
-      ],
-      "role": "APCaster",
-      "cost": 4
-    },
-    {
-      "key": "Nasus",
-      "ingameKey": "TFT17_Nasus",
+      "key": "DA_Nasus19",
       "name": "Nasus",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Nasus.jpg",
+      "cost": 2,
       "traits": [
-        "SpaceGroove",
-        "Vanguard"
+        "DA_Virtuosos19",
+        "DA_Bodyguard19"
       ],
-      "role": "APTank",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nasus19.png"
     },
     {
-      "key": "Nunu",
-      "ingameKey": "TFT17_Nunu",
+      "key": "DA_Neeko19",
+      "name": "Neeko",
+      "cost": 1,
+      "traits": [
+        "DA_KDA19",
+        "DA_Encore19",
+        "DA_Prodigy19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Neeko19.png"
+    },
+    {
+      "key": "DA_Nidalee19",
+      "name": "Nidalee",
+      "cost": 5,
+      "traits": [
+        "DA_Nidalee19_UniqueTrait",
+        "DA_Choreographer19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nidalee19.png"
+    },
+    {
+      "key": "DA_Nunu19",
       "name": "Nunu & Willump",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Nunu.jpg",
+      "cost": 5,
       "traits": [
-        "Stargazer",
-        "Vanguard"
+        "DA_Nunu19_UniqueTrait",
+        "DA_Frontman19"
       ],
-      "role": "APTank",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Nunu19.png"
     },
     {
-      "key": "Ornn",
-      "ingameKey": "TFT17_Ornn",
-      "name": "Ornn",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Ornn.jpg",
+      "key": "DA_Olaf19",
+      "name": "Olaf",
+      "cost": 1,
       "traits": [
-        "SpaceGroove",
-        "Bastion"
+        "DA_Pentakill19",
+        "DA_DemonVision19",
+        "DA_Juggernaut19"
       ],
-      "role": "APTank",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Olaf19.png"
     },
     {
-      "key": "Pantheon",
-      "ingameKey": "TFT17_Pantheon",
-      "name": "Pantheon",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Pantheon.jpg",
-      "traits": [
-        "Timebreaker",
-        "Brawler",
-        "Replicator"
-      ],
-      "role": "ADTank",
-      "cost": 2
-    },
-    {
-      "key": "Poppy",
-      "ingameKey": "TFT17_Poppy",
-      "name": "Poppy",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Poppy.jpg",
-      "traits": [
-        "Meeple",
-        "Bastion"
-      ],
-      "role": "APTank",
-      "cost": 1
-    },
-    {
-      "key": "Pyke",
-      "ingameKey": "TFT17_Pyke",
+      "key": "DA_Pyke19",
       "name": "Pyke",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Pyke.jpg",
+      "cost": 5,
       "traits": [
-        "Psionic",
-        "Voyager"
+        "DA_DemonVision19",
+        "DA_Renegade19"
       ],
-      "role": "ADReaper",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Pyke19.png",
+      "unlockable": true
     },
     {
-      "key": "Rammus",
-      "ingameKey": "TFT17_Rammus",
-      "name": "Rammus",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Rammus.jpg",
+      "key": "DA_Qiyana19",
+      "name": "Qiyana",
+      "cost": 2,
       "traits": [
-        "Meeple",
-        "Bastion"
+        "DA_TrueDamage19",
+        "DA_Renegade19"
       ],
-      "role": "APTank",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Qiyana19.png"
     },
     {
-      "key": "RekSai",
-      "ingameKey": "TFT17_RekSai",
-      "name": "Rek'Sai",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Reksai.jpg",
+      "key": "DA_Rakan19",
+      "name": "Rakan",
+      "cost": 7,
       "traits": [
-        "Primordian",
-        "Brawler"
+        "DA_Rakan19_UniqueTrait",
+        "DA_Choreographer19"
       ],
-      "role": "APTank",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rakan19.png",
+      "unlockable": true
     },
     {
-      "key": "Rhaast",
-      "ingameKey": "TFT17_Rhaast",
-      "name": "Rhaast",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Rhaast.jpg",
+      "key": "DA_Rell19",
+      "name": "Rell",
+      "cost": 5,
       "traits": [
-        "Redeemer"
+        "DA_RnB19",
+        "DA_Rell19_UniqueTrait"
       ],
-      "role": "ADTank",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rell19.png"
     },
     {
-      "key": "Riven",
-      "ingameKey": "TFT17_Riven",
-      "name": "Riven",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Riven.jpg",
+      "key": "DA_RenataGlasc19",
+      "name": "Renata Glasc",
+      "cost": 2,
       "traits": [
-        "Timebreaker",
-        "Rogue"
+        "DA_Virtuosos19",
+        "DA_Choreographer19"
       ],
-      "role": "HFighter",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_RenataGlasc19.png"
     },
     {
-      "key": "Samira",
-      "ingameKey": "TFT17_Samira",
+      "key": "DA_Renekton19",
+      "name": "Renekton",
+      "cost": 2,
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Frontman19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Renekton19.png"
+    },
+    {
+      "key": "DA_Samira19",
       "name": "Samira",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Samira.jpg",
+      "cost": 2,
       "traits": [
-        "SpaceGroove",
-        "Sniper"
+        "DA_Virtuosos19",
+        "DA_Renegade19",
+        "DA_Trickshot19"
       ],
-      "role": "ADCaster",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Samira19.png",
+      "unlockable": true
     },
     {
-      "key": "Shen",
-      "ingameKey": "TFT17_Shen",
-      "name": "Shen",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Shen.jpg",
+      "key": "DA_Senna19",
+      "name": "Senna",
+      "cost": 3,
       "traits": [
-        "Timebreaker",
-        "Bastion",
-        "Bulwark"
+        "DA_TrueDamage19",
+        "DA_Hitmaker19"
       ],
-      "role": "APFighter",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Senna19.png"
     },
     {
-      "key": "Sona",
-      "ingameKey": "TFT17_Sona",
+      "key": "DA_Seraphine19_Indie",
+      "name": "Seraphine",
+      "cost": 2,
+      "traits": [
+        "DA_Seraphine19_IndieTrait"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Seraphine19_Indie.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Sett19",
+      "name": "Sett",
+      "cost": 1,
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Frontman19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sett19.png"
+    },
+    {
+      "key": "DA_Shyvana19",
+      "name": "Shyvana",
+      "cost": 4,
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Frontman19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Shyvana19.png"
+    },
+    {
+      "key": "DA_Smeech19",
+      "name": "Smeech",
+      "cost": 7,
+      "traits": [
+        "DA_Jazz19",
+        "DA_Mosher19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Sona19",
       "name": "Sona",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Sona.jpg",
+      "cost": 7,
       "traits": [
-        "Psionic",
-        "Shepherd",
-        "Commander"
+        "DA_Sona19_UniqueTrait",
+        "DA_Collab19"
       ],
-      "role": "APCaster",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sona19.png",
+      "unlockable": true
     },
     {
-      "key": "TahmKench",
-      "ingameKey": "TFT17_TahmKench",
-      "name": "Tahm Kench",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_TahmKench.jpg",
+      "key": "DA_Swain19",
+      "name": "Swain",
+      "cost": 3,
       "traits": [
-        "Brawler",
-        "Arcana"
+        "DA_DemonVision19",
+        "DA_Arcanist19",
+        "DA_Frontman19"
       ],
-      "role": "APTank",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Swain19.png"
     },
     {
-      "key": "Talon",
-      "ingameKey": "TFT17_Talon",
-      "name": "Talon",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Talon.jpg",
+      "key": "DA_Syndra19",
+      "name": "Syndra",
+      "cost": 3,
       "traits": [
-        "Stargazer",
-        "Rogue"
+        "DA_OceanSong19",
+        "DA_Choreographer19"
       ],
-      "role": "ADReaper",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Syndra19.png"
     },
     {
-      "key": "Teemo",
-      "ingameKey": "TFT17_Teemo",
+      "key": "DA_Taliyah19",
+      "name": "Taliyah",
+      "cost": 5,
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Encore19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taliyah19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Taric19",
+      "name": "Taric",
+      "cost": 1,
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Juggernaut19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taric19.png"
+    },
+    {
+      "key": "DA_Teemo19",
       "name": "Teemo",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Teemo.jpg",
+      "cost": 5,
       "traits": [
-        "SpaceGroove",
-        "Shepherd"
+        "DA_GlitterBomb19",
+        "DA_Teemo19_UniqueTrait"
       ],
-      "role": "APCarry",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Teemo19.png",
+      "unlockable": true
     },
     {
-      "key": "TheMightyMech",
-      "ingameKey": "TFT17_Galio",
-      "name": "The Mighty Mech",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Galio.jpg",
+      "key": "DA_Thresh19",
+      "name": "Thresh",
+      "cost": 4,
       "traits": [
-        "Mecha",
-        "Voyager"
+        "DA_Virtuosos19",
+        "DA_Frontman19"
       ],
-      "role": "ADTank",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Thresh19.png",
+      "unlockable": true
     },
     {
-      "key": "TwistedFate",
-      "ingameKey": "TFT17_TwistedFate",
+      "key": "DA_Tibbers19",
+      "name": "Tibbers",
+      "cost": 3,
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Bodyguard19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tibbers19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Tristana19",
+      "name": "Tristana",
+      "cost": 2,
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Hitmaker19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tristana19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_TwistedFate19",
       "name": "Twisted Fate",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_TwistedFate.jpg",
+      "cost": 5,
       "traits": [
-        "Stargazer",
-        "Fateweaver"
+        "DA_TwistedFate19_UniqueTrait",
+        "DA_Trickshot19"
       ],
-      "role": "APCaster",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_TwistedFate19.png"
     },
     {
-      "key": "Urgot",
-      "ingameKey": "TFT17_Urgot",
-      "name": "Urgot",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Urgot.jpg",
+      "key": "DA_Varus19",
+      "name": "Varus",
+      "cost": 1,
       "traits": [
-        "Mecha",
-        "Brawler",
-        "Marauder"
+        "DA_DemonVision19",
+        "DA_Encore19"
       ],
-      "role": "ADFighter",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Varus19.png"
     },
     {
-      "key": "Veigar",
-      "ingameKey": "TFT17_Veigar",
-      "name": "Veigar",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Veigar.jpg",
+      "key": "DA_Vayne19",
+      "name": "Vayne",
+      "cost": 4,
       "traits": [
-        "Meeple",
-        "Replicator"
+        "DA_DemonVision19",
+        "DA_Trickshot19"
       ],
-      "role": "APCaster",
-      "cost": 1
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vayne19.png",
+      "unlockable": true
     },
     {
-      "key": "Vex",
-      "ingameKey": "TFT17_Vex",
-      "name": "Vex",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Vex.jpg",
+      "key": "DA_Vi19",
+      "name": "Vi",
+      "cost": 5,
       "traits": [
-        "Stargazer",
-        "Doomer"
+        "DA_EDM19",
+        "DA_Juggernaut19"
       ],
-      "role": "APCarry",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vi19.png"
     },
     {
-      "key": "Viktor",
-      "ingameKey": "TFT17_Viktor",
-      "name": "Viktor",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Viktor.jpg",
+      "key": "DA_Viego19",
+      "name": "Viego",
+      "cost": 3,
       "traits": [
-        "Psionic",
-        "Channeler"
+        "DA_Pentakill19",
+        "DA_Choreographer19",
+        "DA_Mosher19"
       ],
-      "role": "APCaster",
-      "cost": 3
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Viego19.png"
     },
     {
-      "key": "Xayah",
-      "ingameKey": "TFT17_Xayah",
+      "key": "DA_Vladimir19",
+      "name": "Vladimir",
+      "cost": 5,
+      "traits": [
+        "DA_Virtuosos19",
+        "DA_Arcanist19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vladimir19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Wukong19",
+      "name": "Wukong",
+      "cost": 4,
+      "traits": [
+        "DA_Heavenscale19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Wukong19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Xayah19",
       "name": "Xayah",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Xayah.jpg",
+      "cost": 4,
       "traits": [
-        "Stargazer",
-        "Sniper"
+        "DA_Heavenscale19",
+        "DA_Hitmaker19"
       ],
-      "role": "ADCarry",
-      "cost": 4
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Xayah19.png"
     },
     {
-      "key": "Zed",
-      "ingameKey": "TFT17_Zed",
-      "name": "Zed",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Zed.jpg",
+      "key": "DA_Yasuo19",
+      "name": "Yasuo",
+      "cost": 4,
       "traits": [
-        "GalaxyHunter"
+        "DA_TrueDamage19",
+        "DA_Mosher19"
       ],
-      "role": "ADFighter",
-      "cost": 5
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yasuo19.png",
+      "unlockable": true
     },
     {
-      "key": "Zoe",
-      "ingameKey": "TFT17_Zoe",
+      "key": "DA_Yone19",
+      "name": "Yone",
+      "cost": 4,
+      "traits": [
+        "DA_Heartsteel19",
+        "DA_Mosher19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yone19.png"
+    },
+    {
+      "key": "DA_Yorick19",
+      "name": "Yorick",
+      "cost": 4,
+      "traits": [
+        "DA_Pentakill19",
+        "DA_Juggernaut19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yorick19.png"
+    },
+    {
+      "key": "DA_Yunara19",
+      "name": "Yunara",
+      "cost": 1,
+      "traits": [
+        "DA_IonicSpark19",
+        "DA_Swiftstriker19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yunara19.png"
+    },
+    {
+      "key": "DA_Yuumi19",
+      "name": "Yuumi",
+      "cost": 4,
+      "traits": [
+        "DA_Illbeats19",
+        "DA_Encore19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yuumi19.png"
+    },
+    {
+      "key": "DA_Zac19",
+      "name": "Zac",
+      "cost": 4,
+      "traits": [
+        "DA_OceanSong19",
+        "DA_Juggernaut19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zac19.png",
+      "unlockable": true
+    },
+    {
+      "key": "DA_Zeri19",
+      "name": "Zeri",
+      "cost": 5,
+      "traits": [
+        "DA_Zeri19_UniqueTrait",
+        "DA_Swiftstriker19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zeri19.png"
+    },
+    {
+      "key": "DA_Ziggs19",
+      "name": "Ziggs",
+      "cost": 1,
+      "traits": [
+        "DA_GlitterBomb19",
+        "DA_Arcanist19",
+        "DA_Swiftstriker19"
+      ],
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ziggs19.png"
+    },
+    {
+      "key": "DA_Zoe19",
       "name": "Zoe",
-      "imageUrl": "https://cdn.lolchess.gg/upload/images/champions/TFT17_Zoe.jpg",
+      "cost": 1,
       "traits": [
-        "Arbiter",
-        "Channeler"
+        "DA_OceanSong19",
+        "DA_Arcanist19"
       ],
-      "role": "APCaster",
-      "cost": 2
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zoe19.png"
     }
   ]
 }

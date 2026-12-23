@@ -170,3 +170,7 @@
 .trait-chip.chromatic {
   background: linear-gradient(90deg, #f38bd0, #8bd3f3, #b6f38b);
 }
+
+.trait-chip.unique {
+  background: #e09a4a;
+}

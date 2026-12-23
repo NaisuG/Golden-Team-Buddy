@@ -1,9 +1,8 @@
-"""Tests del ETL con datos de prueba que imitan Data Dragon y CommunityDragon.
+"""Tests del ETL, sin red.
 
-Correr con: python -m unittest discover scripts/etl
+Correr con: python -m unittest discover -s scripts/etl
 """
 
-import copy
 import unittest
 
 import etl
@@ -13,115 +12,85 @@ VERSION = "16.24.1"
 
 def ddragon_champions():
     return {"data": {
-        "Maps/Shipping/Map22/Sets/TFTSet19/Shop/TFT19_Ahri": {
-            "id": "TFT19_Ahri", "name": "Ahri", "tier": 2,
-            "image": {"full": "TFT19_Ahri.TFT_Set19.png", "group": "tft-champion"},
+        "DA_19_Ahri": {
+            "id": "DA_19_Ahri", "name": "Ahri", "cost": 4,
+            "image": {"full": "DA_19_Ahri_Splash.png", "icon": "DA_19_Ahri.png", "group": "tft-champion"},
         },
-        "Maps/Shipping/Map22/Sets/TFTSet19/Shop/TFT19_ChoGath": {
-            "id": "TFT19_ChoGath", "name": "Cho'Gath", "tier": 1,
-            "image": {"full": "TFT19_ChoGath.TFT_Set19.png", "group": "tft-champion"},
+        "DA_AkaliKDA19": {
+            "id": "DA_AkaliKDA19", "name": "Akali", "cost": 5,
+            "image": {"full": "", "icon": "", "group": "tft-champion"},
         },
-        # Invocación: no está en /Shop/, no debe entrar.
-        "Maps/Shipping/Map22/Sets/TFTSet19/Summons/TFT19_Golem": {
-            "id": "TFT19_Golem", "name": "Golem", "tier": 0,
-        },
-        # Campeón de otro set: no debe entrar.
-        "Maps/Shipping/Map22/Sets/TFTSet18/Shop/TFT18_Zed": {
-            "id": "TFT18_Zed", "name": "Zed", "tier": 5,
-        },
+        "DA_Sona19": {"id": "DA_Sona19", "name": "Sona", "cost": 7},
     }}
 
 
 def ddragon_traits():
     return {"data": {
-        "TFT19_Mage": {"id": "TFT19_Mage", "name": "Mage", "image": {"full": "Mage.png", "group": "tft-trait"}},
+        "DA_KDA19": {"id": "DA_KDA19", "name": "K/DA", "image": {"full": "DA_KDA19.png", "group": "tft-trait"}},
+        "DA_Producer": {"id": "DA_Producer", "name": "Producer"},
+        # Data Dragon trae traits que ningún campeón tiene de base: no estorban.
+        "DA_Superstar": {"id": "DA_Superstar", "name": "Superstar"},
     }}
 
 
-def cdragon():
+def curated():
     return {
-        "setData": [
-            {"mutator": "TFTSet19_PvEMode", "number": 19, "champions": [], "traits": []},
-            {
-                "mutator": "TFTSet19", "number": 19,
-                "champions": [
-                    {"apiName": "TFT19_Ahri", "name": "Ahri", "cost": 2, "traits": ["Mage", "Star"]},
-                    {"apiName": "TFT19_ChoGath", "name": "Cho'Gath", "cost": 1, "traits": ["Star"]},
-                    {"apiName": "TFT19_Golem", "name": "Golem", "cost": 0, "traits": []},
-                ],
-                "traits": [
-                    {"apiName": "TFT19_Mage", "name": "Mage", "effects": [
-                        {"minUnits": 4, "maxUnits": 25000, "style": 5},
-                        {"minUnits": 2, "maxUnits": 3, "style": 1},
-                    ]},
-                    {"apiName": "TFT19_Star", "name": "Star", "effects": [
-                        {"minUnits": 2, "maxUnits": 25000, "style": 1},
-                    ]},
-                    {"apiName": "TFT19_Unused", "name": "Unused", "effects": [
-                        {"minUnits": 1, "maxUnits": 25000, "style": 4},
-                    ]},
-                ],
-            },
-        ],
+        "set": 19,
+        "patch": "19.2",
+        "traits": {
+            "DA_KDA19": {"name": "K/DA", "styles": [{"min": 3, "style": "bronze"}, {"min": 5, "style": "silver"}]},
+            "DA_Producer": {"name": "Producer", "styles": [{"min": 1, "style": "unique"}]},
+        },
+        "champions": {
+            "DA_19_Ahri": {"name": "Ahri", "traits": ["DA_KDA19"]},
+            "DA_AkaliKDA19": {"name": "Akali (K/DA)", "traits": ["DA_KDA19"], "unlockable": True},
+            "DA_Sona19": {"name": "Sona", "traits": ["DA_Producer"], "unlockable": True},
+        },
     }
 
 
-def build(dd_champ=None, dd_traits=None, cd=None):
+def build(dd_champ=None, dd_traits=None, cur=None):
     return etl.build_catalog(
-        dd_champ or ddragon_champions(), dd_traits or ddragon_traits(), cd or cdragon(), 19, VERSION
+        dd_champ or ddragon_champions(), dd_traits or ddragon_traits(), cur or curated(), VERSION
     )
 
 
 class BuildCatalogTest(unittest.TestCase):
-    def test_only_shop_champions_of_the_set(self):
-        champions, _, _ = build()
-        self.assertEqual([c["key"] for c in champions], ["TFT19_Ahri", "TFT19_ChoGath"])
+    def test_merges_both_sources(self):
+        champions, _ = build()
+        self.assertEqual(champions[0], {
+            "key": "DA_19_Ahri",
+            "name": "Ahri",
+            "cost": 4,
+            "traits": ["DA_KDA19"],
+            "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_19_Ahri.png",
+        })
 
-    def test_champion_fields_come_from_ddragon(self):
-        champions, _, _ = build()
-        cho = champions[1]
-        self.assertEqual(cho["name"], "Cho'Gath")
-        self.assertEqual(cho["cost"], 1)
-        self.assertEqual(cho["imageUrl"],
-                         "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/TFT19_ChoGath.TFT_Set19.png")
+    def test_curated_name_tells_repeated_champions_apart(self):
+        champions, _ = build()
+        self.assertEqual(champions[1]["name"], "Akali (K/DA)")
 
-    def test_champion_traits_are_resolved_to_api_names(self):
-        champions, _, _ = build()
-        self.assertEqual(champions[0]["traits"], ["TFT19_Mage", "TFT19_Star"])
+    def test_unlockable_flag(self):
+        champions, _ = build()
+        self.assertEqual([c.get("unlockable", False) for c in champions], [False, True, True])
 
-    def test_uses_normal_mode_set_data(self):
-        # La primera entrada (PvE) está vacía; si se usara, Ahri no existiría.
-        champions, _, _ = build()
-        self.assertEqual(len(champions), 2)
+    def test_empty_image_gives_no_url(self):
+        champions, _ = build()
+        self.assertIsNone(champions[1]["imageUrl"])
 
-    def test_only_traits_used_by_champions(self):
-        _, traits, _ = build()
-        self.assertEqual([t["key"] for t in traits], ["TFT19_Mage", "TFT19_Star"])
+    def test_traits_keep_breakpoints_and_image(self):
+        _, traits = build()
+        self.assertEqual([t["key"] for t in traits], ["DA_KDA19", "DA_Producer"])
+        self.assertEqual(traits[0]["styles"][1], {"min": 5, "style": "silver"})
+        self.assertEqual(traits[0]["imageUrl"],
+                         "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_KDA19.png")
 
-    def test_breakpoints_sorted_with_colors(self):
-        _, traits, _ = build()
-        mage = traits[0]
-        self.assertEqual(mage["styles"], [
-            {"style": "bronze", "min": 2, "max": 3},
-            {"style": "gold", "min": 4, "max": None},
-        ])
-        self.assertEqual(mage["imageUrl"], "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/Mage.png")
-
-    def test_output_is_deterministic(self):
-        first = build()
-        dd = ddragon_champions()
+    def test_output_does_not_depend_on_input_order(self):
+        dd, cur = ddragon_champions(), curated()
         dd["data"] = dict(reversed(list(dd["data"].items())))
-        cd = cdragon()
-        cd["setData"][1]["champions"].reverse()
-        cd["setData"][1]["traits"].reverse()
-        self.assertEqual(first, build(dd_champ=dd, cd=cd))
-
-    def test_cost_mismatch_is_a_warning_and_ddragon_wins(self):
-        cd = cdragon()
-        cd["setData"][1]["champions"][0]["cost"] = 3
-        champions, _, warnings = build(cd=cd)
-        self.assertEqual(champions[0]["cost"], 2)
-        self.assertEqual(len(warnings), 1)
+        cur["champions"] = dict(reversed(list(cur["champions"].items())))
+        cur["traits"] = dict(reversed(list(cur["traits"].items())))
+        self.assertEqual(build(), build(dd_champ=dd, cur=cur))
 
 
 class BuildCatalogErrorTest(unittest.TestCase):
@@ -130,35 +99,50 @@ class BuildCatalogErrorTest(unittest.TestCase):
             build(**kwargs)
         self.assertIn(contains, str(ctx.exception))
 
-    def test_shop_champion_missing_in_cdragon(self):
-        cd = cdragon()
-        del cd["setData"][1]["champions"][0]
-        self.assert_data_error("TFT19_Ahri", cd=cd)
+    def test_champion_missing_in_curated(self):
+        cur = curated()
+        del cur["champions"]["DA_19_Ahri"]
+        self.assert_data_error("falta en set19.json", cur=cur)
 
-    def test_unknown_trait_name(self):
-        cd = cdragon()
-        cd["setData"][1]["champions"][1]["traits"] = ["Nope"]
-        self.assert_data_error("Nope", cd=cd)
+    def test_champion_missing_in_ddragon(self):
+        dd = ddragon_champions()
+        del dd["data"]["DA_19_Ahri"]
+        self.assert_data_error("no en Data Dragon", dd_champ=dd)
+
+    def test_champion_with_undefined_trait(self):
+        cur = curated()
+        cur["champions"]["DA_19_Ahri"]["traits"] = ["Nope"]
+        self.assert_data_error("'Nope'", cur=cur)
+
+    def test_trait_missing_in_ddragon(self):
+        dd = ddragon_traits()
+        del dd["data"]["DA_KDA19"]
+        self.assert_data_error("trait DA_KDA19", dd_traits=dd)
+
+    def test_trait_without_champions(self):
+        cur = curated()
+        cur["traits"]["DA_Superstar"] = {"name": "Superstar", "styles": [{"min": 1, "style": "unique"}]}
+        self.assert_data_error("ningún campeón", cur=cur)
 
     def test_unknown_style(self):
-        cd = cdragon()
-        cd["setData"][1]["traits"][1]["effects"][0]["style"] = 9
-        self.assert_data_error("style desconocido 9", cd=cd)
+        cur = curated()
+        cur["traits"]["DA_KDA19"]["styles"][0]["style"] = "platinum"
+        self.assert_data_error("color desconocido", cur=cur)
 
-    def test_duplicated_trait_name(self):
-        cd = cdragon()
-        dup = copy.deepcopy(cd["setData"][1]["traits"][1])
-        dup["apiName"] = "TFT19_Star_Alt"
-        cd["setData"][1]["traits"].append(dup)
-        self.assert_data_error("más de una definición", cd=cd)
+    def test_unsorted_breakpoints(self):
+        cur = curated()
+        cur["traits"]["DA_KDA19"]["styles"].reverse()
+        self.assert_data_error("desordenados", cur=cur)
 
-    def test_missing_set(self):
-        self.assert_data_error("no tiene el set", cd={"setData": [], "sets": {}})
+    def test_special_cost_must_be_unlockable(self):
+        cur = curated()
+        del cur["champions"]["DA_Sona19"]["unlockable"]
+        self.assert_data_error("no está marcado como desbloqueable", cur=cur)
 
-
-class CdragonPatchTest(unittest.TestCase):
-    def test_major_minor(self):
-        self.assertEqual(etl.cdragon_patch("16.24.1"), "16.24")
+    def test_unexpected_cost(self):
+        dd = ddragon_champions()
+        dd["data"]["DA_19_Ahri"]["cost"] = 6
+        self.assert_data_error("costo inesperado", dd_champ=dd)
 
 
 if __name__ == "__main__":
