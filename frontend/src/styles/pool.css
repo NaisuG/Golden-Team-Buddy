@@ -1,0 +1,84 @@
+.pool-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.search {
+  flex: 0 1 260px;
+  min-width: 170px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.search::placeholder { color: var(--muted); }
+
+.pool {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -20px;
+  padding: 2px 20px 12px 2px;
+  scrollbar-color: var(--line) transparent;
+}
+
+.cost-group {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cost-group h3 { display: grid; justify-items: center; align-content: start; gap: 3px; }
+
+.cost-gem {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  background: var(--cost);
+  color: #10161f;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.cost-odds { color: var(--text); font-size: 14px; font-weight: 400; }
+.unlikely .cost-odds { color: var(--muted); }
+.unlikely .tile:not(:hover, :focus-visible) { opacity: 0.55; }
+
+.cost-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.tile {
+  max-width: 76px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tile .portrait {
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: linear-gradient(var(--raised), var(--raised)) padding-box, var(--cost-line, var(--cost)) border-box;
+}
+/* Gradients need an image, so plain cost colors are wrapped in one. */
+.tile:not(.cost-7) { --cost-line: linear-gradient(var(--cost), var(--cost)); }
+.tile .portrait img { border-radius: 4px; }
+.tile-name {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile .portrait-name { display: none; }
+.tile:hover:not(:disabled) .tile-name { color: var(--gold); }
+.tile:disabled { opacity: 0.25 !important; }

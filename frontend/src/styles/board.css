@@ -1,0 +1,89 @@
+/* Pointy-top hexagons, as in the game. Everything derives from the width. */
+.board {
+  --hex: clamp(58px, min(9.2vh, 6.4vw), 104px);
+  --gap: 5px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0 8px;
+}
+
+.hex-row {
+  display: flex;
+  gap: var(--gap);
+  /* Shifting alternate rows by a quarter each way keeps the board centered. */
+  transform: translateX(calc((var(--hex) + var(--gap)) / -4));
+}
+.hex-row:nth-child(even) { transform: translateX(calc((var(--hex) + var(--gap)) / 4)); }
+.hex-row + .hex-row { margin-top: calc(var(--hex) * -0.2887 + var(--gap)); }
+
+.hex {
+  flex: none;
+  position: relative;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
+  padding: 0;
+  border: 0;
+  background: var(--line);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.hex.empty::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--panel);
+  clip-path: inherit;
+}
+.hex.filled { background: var(--cost); }
+.hex.filled .portrait {
+  position: absolute;
+  inset: 4px;
+  width: auto;
+  height: auto;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.slot-name {
+  position: absolute;
+  overflow: hidden;
+  background: rgb(12 18 28 / 0.82);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hex .slot-name { inset: auto 4px 24%; padding: 0 3px; }
+
+/* Without an image the name is already in the middle. */
+.portrait:not(.loaded) + .slot-name { display: none; }
+.hex .portrait-name { font-size: 13px; }
+
+.hex.filled:focus-visible { outline: 0; background: #fff; }
+.hex.filled:hover .portrait, .seat.filled:hover .portrait { filter: brightness(0.55); }
+.hex.drop-target, .seat.drop-target { background: var(--gold); }
+.dragging { opacity: 0.4; }
+
+.bench-area { flex: none; padding: 6px 0 12px; }
+.bench-area h3 { margin-bottom: 6px; color: var(--muted); font-weight: 400; }
+
+.bench {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 72px));
+  gap: 6px;
+}
+
+.seat {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.seat.filled { background: var(--cost); box-shadow: none; }
+.seat .portrait { border-radius: 4px; }
+.seat .slot-name { inset: auto 3px 3px; border-radius: 0 0 4px 4px; font-size: 12px; }

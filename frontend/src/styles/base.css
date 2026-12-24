@@ -1,0 +1,153 @@
+:root {
+  color-scheme: dark;
+
+  --floor: #141d2b;
+  --panel: #1c2739;
+  --raised: #27354c;
+  --line: #394a66;
+  --text: #edf2f8;
+  --muted: #a6b5ca;
+  --gold: #f0bf4c;
+
+  /* Cost colors, the ones players know from the shop. */
+  --cost-1: #8797ad;
+  --cost-2: #37b06b;
+  --cost-3: #3f8fe8;
+  --cost-4: #c04fdb;
+  --cost-5: #f2b134;
+  --cost-7: linear-gradient(135deg, #ff8fb8, #ffd27a 35%, #7fe3c4 65%, #8fa8ff);
+
+  /* Trait styles. */
+  --bronze: #c98d5e;
+  --silver: #b9c6d6;
+  --gold-style: #efc75e;
+  --chromatic: linear-gradient(90deg, #f79bd3, #9ad6f5, #bdf29a);
+  --unique: #f08a4b;
+}
+
+.cost-1 { --cost: var(--cost-1); }
+.cost-2 { --cost: var(--cost-2); }
+.cost-3 { --cost: var(--cost-3); }
+.cost-4 { --cost: var(--cost-4); }
+.cost-5 { --cost: var(--cost-5); }
+.cost-7 { --cost: var(--cost-7); }
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--floor);
+  color: var(--text);
+  font: 400 15px/1.35 'Barlow Semi Condensed', 'Segoe UI', sans-serif;
+  user-select: none;
+}
+
+h2, h3, p, ul, dl, dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul { list-style: none; }
+
+h2 { font-size: 20px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+
+button, input { font: inherit; color: inherit; }
+
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+#app {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / clamp(190px, 15vw, 260px) minmax(0, 1fr) clamp(320px, 29vw, 520px);
+  height: 100vh;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 20px 0;
+}
+
+main > header, .panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+}
+
+footer {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 20px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.data-version { flex: none; color: var(--text); }
+
+.hint { color: var(--muted); }
+.hint.error { color: #ff9d94; }
+
+.primary {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #241a02;
+  font-weight: 600;
+}
+.primary:hover:not(:disabled) { background: #ffd36b; }
+.primary:disabled { background: var(--raised); color: var(--muted); }
+
+.quiet {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+.quiet:hover:not(:disabled) { background: var(--raised); color: var(--text); }
+.quiet:disabled { opacity: 0.45; }
+
+/* Portrait: the image covers the name, which stays as a fallback. */
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--raised);
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portrait-name {
+  padding: 2px;
+  font-size: 11px;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.portrait.loaded .portrait-name { visibility: hidden; }

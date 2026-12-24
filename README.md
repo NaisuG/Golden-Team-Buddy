@@ -9,7 +9,7 @@ GTB does not read the game client or the match in progress. It only works with t
 ## Stack
 
 - Go and [Wails v2](https://wails.io)
-- JavaScript (Vite) for the interface
+- TypeScript (Vite, no framework) for the interface
 - Python (standard library only) for the data pipeline
 
 ## How it works
@@ -42,7 +42,7 @@ Only champions whose cost has at least a 5% chance per shop slot at the current 
 | Owned champions are never forced in | The engine can suggest replacing one, within the limit of each composition. |
 | Costs under 5% in the shop are not suggested | A plan should not depend on a lucky shop. Champions you already have are always considered. |
 | Every champion counts as unlocked | GTB does not model match state, and unlock conditions are met during the match. |
-| Data embedded in the binary | No database, no connection and nothing to install. |
+| Data embedded in the binary | No database and nothing to install. Only the images need a connection. |
 
 The comments in the engine go into more detail: "Algorithm" explains how a technique works and why it was used, and "Design decision" records a choice about how the tool should behave.
 
@@ -61,9 +61,9 @@ The comments in the engine go into more detail: "Algorithm" explains how a techn
 ```
 app.go, main.go        Wails entry point and frontend bindings
 internal/catalog       Data model, loading and validation of the embedded catalog
-internal/engine        Shop odds, scoring and search
+internal/engine        Shop odds, scoring, search and board summary
 internal/board         Board and bench
-frontend/              Interface
+frontend/              Interface, with its own README
 scripts/etl/           Data pipeline (etl.py), trait data and tests
 cmd/checkdata/         Runs the engine from the console
 ```
@@ -77,6 +77,7 @@ wails build    # build the executable
 
 ```bash
 go test ./...
+npm --prefix frontend test
 python -m unittest discover -s scripts/etl
 ```
 

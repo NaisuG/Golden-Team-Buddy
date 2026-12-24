@@ -13,3 +13,7 @@ export function GenerateVariants(arg1, arg2) {
 export function ListChampions() {
   return window['go']['main']['App']['ListChampions']();
 }
+
+export function SummarizeBoard(arg1) {
+  return window['go']['main']['App']['SummarizeBoard'](arg1);
+}

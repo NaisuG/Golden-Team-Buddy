@@ -9,7 +9,7 @@ GTB no lee el cliente del juego ni la partida en curso. Solo trabaja con los cam
 ## Tecnologías
 
 - Go y [Wails v2](https://wails.io)
-- JavaScript (Vite) para la interfaz
+- TypeScript (Vite, sin framework) para la interfaz
 - Python (solo librería estándar) para el pipeline de datos
 
 ## Cómo funciona
@@ -42,7 +42,7 @@ Solo se consideran campeones cuyo costo tiene al menos 5% de probabilidad por es
 | Los campeones que ya tienes no se fuerzan | El motor puede sugerir reemplazar uno, dentro del límite de cada composición. |
 | No se sugieren costos con menos de 5% en la tienda | Un plan no debería depender de una tienda con suerte. Los campeones que ya tienes siempre se consideran. |
 | Todos los campeones cuentan como desbloqueados | GTB no modela el estado de la partida, y las condiciones de desbloqueo se cumplen durante ella. |
-| Datos embebidos en el binario | Sin base de datos, sin conexión y sin nada que instalar. |
+| Datos embebidos en el binario | Sin base de datos y sin nada que instalar. Solo las imágenes necesitan conexión. |
 
 Los comentarios del motor entran en más detalle: "Algorithm" explica cómo funciona una técnica y por qué se usó, y "Design decision" registra una decisión sobre cómo debe comportarse la herramienta.
 
@@ -61,9 +61,9 @@ Los comentarios del motor entran en más detalle: "Algorithm" explica cómo func
 ```
 app.go, main.go        Entrada de Wails y bindings con el frontend
 internal/catalog       Modelo de datos, carga y validación del catálogo embebido
-internal/engine        Probabilidades de tienda, puntaje y búsqueda
+internal/engine        Probabilidades de tienda, puntaje, búsqueda y resumen del tablero
 internal/board         Tablero y banca
-frontend/              Interfaz
+frontend/              Interfaz, con su propio README
 scripts/etl/           Pipeline de datos (etl.py), datos de traits y tests
 cmd/checkdata/         Ejecuta el motor desde la consola
 ```
@@ -77,6 +77,7 @@ wails build    # compila el ejecutable
 
 ```bash
 go test ./...
+npm --prefix frontend test
 python -m unittest discover -s scripts/etl
 ```
 

@@ -39,6 +39,14 @@ func (a *App) GenerateVariants(boardChampions []string, benchChampions []string)
 	return engine.GenerateVariants(a.catalog, brd, bch, brd.Level()), nil
 }
 
+// SummarizeBoard returns the level, traits and shop odds of a board.
+func (a *App) SummarizeBoard(boardChampions []string) (engine.Summary, error) {
+	if err := board.Validate(a.catalog, board.Board{Champions: boardChampions}, board.Bench{}); err != nil {
+		return engine.Summary{}, err
+	}
+	return engine.Summarize(a.catalog, boardChampions), nil
+}
+
 // CatalogInfo tells which set and patch the embedded data belongs to.
 type CatalogInfo struct {
 	Set   int    `json:"set"`

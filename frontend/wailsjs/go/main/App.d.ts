@@ -9,3 +9,5 @@ export function CatalogInfo():Promise<main.CatalogInfo>;
 export function GenerateVariants(arg1:Array<string>,arg2:Array<string>):Promise<Array<engine.Variant>>;
 
 export function ListChampions():Promise<Array<catalog.Champion>>;
+
+export function SummarizeBoard(arg1:Array<string>):Promise<engine.Summary>;
