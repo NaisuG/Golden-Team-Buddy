@@ -11,7 +11,7 @@ func bestCandidate(t *testing.T, c *catalog.Catalog, line []string) candidateSco
 	t.Helper()
 	ranked := rankedCandidates(c, line, Owned{}, 5, nil)
 	if len(ranked) == 0 {
-		t.Fatal("rankedCandidates no devolvió candidatos")
+		t.Fatal("rankedCandidates returned no candidates")
 	}
 	return ranked[0]
 }
@@ -22,40 +22,33 @@ func TestTargetSize(t *testing.T) {
 	}
 	for level, want := range cases {
 		if got := TargetSize(level); got != want {
-			t.Errorf("TargetSize(%d) = %d, quería %d", level, got, want)
+			t.Errorf("TargetSize(%d) = %d, want %d", level, got, want)
 		}
 	}
 }
 
 func TestIsReachableIgnoresOwnedRegardlessOfCost(t *testing.T) {
 	c := catalog.New()
-	c.Champions["Caro"] = catalog.Champion{Key: "Caro", Cost: 5}
+	c.Champions["Pricey"] = catalog.Champion{Key: "Pricey", Cost: 5}
 
-	if isReachable(c, "Caro", Owned{}, 1) {
-		t.Error("Caro (costo 5) a nivel 1 sin estar owned debería ser inalcanzable")
+	if isReachable(c, "Pricey", Owned{}, 1) {
+		t.Error("Pricey (cost 5) should not be reachable at level 1 when not owned")
 	}
-	owned := Owned{Bench: map[string]bool{"Caro": true}}
-	if !isReachable(c, "Caro", owned, 1) {
-		t.Error("Caro ya conseguido (owned) debería ser alcanzable sin importar el costo")
+	owned := Owned{Bench: map[string]bool{"Pricey": true}}
+	if !isReachable(c, "Pricey", owned, 1) {
+		t.Error("Pricey should be reachable once owned, whatever its cost")
 	}
 }
 
-// Un campeón desbloqueable no sale en tienda al empezar, así que el motor no
-// lo sugiere salvo que el jugador ya lo tenga. Cubre también los de costo 7,
-// que no figuran en la tabla de probabilidades.
-func TestIsReachableSkipsUnlockableUnlessOwned(t *testing.T) {
+func TestSevenCostsUseFiveCostOdds(t *testing.T) {
 	c := catalog.New()
-	c.Champions["Locked"] = catalog.Champion{Key: "Locked", Cost: 1, Unlockable: true}
-	c.Champions["Special"] = catalog.Champion{Key: "Special", Cost: 7, Unlockable: true}
+	c.Champions["Baron"] = catalog.Champion{Key: "Baron", Cost: 7}
 
-	owned := NewOwned(board.Board{Champions: []string{"Locked"}}, board.Bench{Champions: []string{"Special"}})
-	for _, key := range []string{"Locked", "Special"} {
-		if isReachable(c, key, Owned{}, 10) {
-			t.Errorf("%s: no debería ser alcanzable sin tenerlo", key)
-		}
-		if !isReachable(c, key, owned, 1) {
-			t.Errorf("%s: debería ser alcanzable si ya lo tiene", key)
-		}
+	if isReachable(c, "Baron", Owned{}, 6) {
+		t.Error("a 7-cost should not be reachable at level 6, where 5-costs do not appear")
+	}
+	if !isReachable(c, "Baron", Owned{}, 7) {
+		t.Error("a 7-cost should be reachable at level 7, like a 5-cost")
 	}
 }
 
@@ -66,7 +59,7 @@ func TestShopOddsAddUpToOne(t *testing.T) {
 			sum += p
 		}
 		if sum < 0.999 || sum > 1.001 {
-			t.Errorf("nivel %d: las probabilidades suman %v", level, sum)
+			t.Errorf("level %d: odds add up to %v", level, sum)
 		}
 	}
 }
@@ -84,10 +77,10 @@ func TestRankedCandidatesPicksDoubleBreakpoint(t *testing.T) {
 	got, score := best.key, best.score
 
 	if got != "B" {
-		t.Errorf("mejor candidato = %q, quería %q", got, "B")
+		t.Errorf("best candidate = %q, want %q", got, "B")
 	}
 	if score.TraitStrength <= 1 {
-		t.Errorf("TraitStrength de agregar %q = %v, esperaba más de 1", got, score.TraitStrength)
+		t.Errorf("TraitStrength after adding %q = %v, want more than 1", got, score.TraitStrength)
 	}
 }
 
@@ -104,7 +97,7 @@ func TestBreakpointCrossingBeatsRedundantStacking(t *testing.T) {
 	got := bestCandidate(t, c, []string{"Base1", "Base2"}).key
 
 	if got != "Fresh1" {
-		t.Errorf("mejor candidato = %q, quería %q", got, "Fresh1")
+		t.Errorf("best candidate = %q, want %q", got, "Fresh1")
 	}
 }
 
@@ -125,7 +118,7 @@ func TestPushingToNextTierBeatsStartingTwoNewTraits(t *testing.T) {
 	startScore := ComputeScore(c, []string{"Base1", "Base2", "NewStart1", "NewStart2"}, Owned{})
 
 	if pushScore.TraitStrength <= startScore.TraitStrength {
-		t.Errorf("subir a plata (TraitStrength=%v) debería superar a abrir dos traits incompletos (TraitStrength=%v)",
+		t.Errorf("reaching silver (TraitStrength=%v) should beat opening two incomplete traits (TraitStrength=%v)",
 			pushScore.TraitStrength, startScore.TraitStrength)
 	}
 }
@@ -137,7 +130,7 @@ func TestBuildLinesLevelZeroAddsNothing(t *testing.T) {
 	result := buildLines(c, nil, Owned{}, 0, nil)[0]
 
 	if len(result.Champions) != 0 {
-		t.Errorf("con nivel 0 (target 0), buildLines agregó %d campeones; esperaba 0", len(result.Champions))
+		t.Errorf("at level 0 (target 0) buildLines added %d champions, want 0", len(result.Champions))
 	}
 }
 
@@ -153,7 +146,7 @@ func TestBuildLinesReachesTargetSize(t *testing.T) {
 
 	want := TargetSize(1)
 	if len(result.Champions) != want {
-		t.Errorf("buildLines con nivel 1 devolvió %d campeones; esperaba %d", len(result.Champions), want)
+		t.Errorf("buildLines at level 1 returned %d champions, want %d", len(result.Champions), want)
 	}
 }
 
@@ -170,11 +163,11 @@ func TestGenerateVariantsDoesNotForceUselessBenchMember(t *testing.T) {
 	variants := GenerateVariants(c, board.Board{}, bench, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	for _, champ := range variants[0].Champions {
 		if champ == "Useless" {
-			t.Error("GenerateVariants incluyó a Useless desde la banca sin que aporte nada")
+			t.Error("GenerateVariants took Useless from the bench although it contributes nothing")
 		}
 	}
 }
@@ -192,11 +185,11 @@ func TestGenerateVariantsCanDropAWeakBoardMember(t *testing.T) {
 	variants := GenerateVariants(c, brd, board.Bench{}, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	for _, champ := range variants[0].Champions {
 		if champ == "Useless" {
-			t.Error("GenerateVariants mantuvo a Useless del tablero sin que aporte nada")
+			t.Error("GenerateVariants kept Useless on the board although it contributes nothing")
 		}
 	}
 }
@@ -213,14 +206,14 @@ func TestGenerateVariantsKeepsContributingOwnedChampion(t *testing.T) {
 	variants := GenerateVariants(c, brd, board.Bench{}, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	for _, champ := range variants[0].Champions {
 		if champ == "H" {
 			return
 		}
 	}
-	t.Errorf("GenerateVariants descartó a H, que está en tablero y aporta a X: %v", variants[0].Champions)
+	t.Errorf("GenerateVariants dropped H, which is on the board and contributes to X: %v", variants[0].Champions)
 }
 
 func TestGenerateVariantsGivesNoPreferenceToBench(t *testing.T) {
@@ -235,11 +228,11 @@ func TestGenerateVariantsGivesNoPreferenceToBench(t *testing.T) {
 	variants := GenerateVariants(c, board.Board{}, bench, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	for _, champ := range variants[0].Champions {
 		if champ == "H" {
-			t.Errorf("H está en banca y no debería tener preferencia: %v", variants[0].Champions)
+			t.Errorf("H is on the bench and should get no preference: %v", variants[0].Champions)
 		}
 	}
 }
@@ -255,20 +248,20 @@ func TestGenerateVariantsAreDistinct(t *testing.T) {
 	variants := GenerateVariants(c, board.Board{}, board.Bench{}, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	if len(variants) > 3 {
-		t.Fatalf("GenerateVariants devolvió %d variantes; el máximo es 3", len(variants))
+		t.Fatalf("GenerateVariants returned %d variants, the maximum is 3", len(variants))
 	}
 
 	seenFirstPick := make(map[string]bool)
 	for i, v := range variants {
 		if len(v.Champions) != TargetSize(1) {
-			t.Errorf("variante %d tiene %d campeones; esperaba %d", i, len(v.Champions), TargetSize(1))
+			t.Errorf("variant %d has %d champions, want %d", i, len(v.Champions), TargetSize(1))
 		}
 		first := v.Champions[0]
 		if seenFirstPick[first] {
-			t.Errorf("variante %d repite %q como primer campeón, ya lo había usado otra variante", i, first)
+			t.Errorf("variant %d repeats %q as its first champion", i, first)
 		}
 		seenFirstPick[first] = true
 	}
@@ -283,10 +276,10 @@ func TestGenerateVariantsSuppressesDuplicateSubVariant(t *testing.T) {
 	variants := GenerateVariants(c, board.Board{}, board.Bench{}, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	if len(variants[0].Children) != 0 {
-		t.Errorf("esperaba 0 sub-variantes, hay %d",
+		t.Errorf("got %d sub-variants, want 0",
 			len(variants[0].Children))
 	}
 }
@@ -309,7 +302,7 @@ func TestBuildLinesFindsOptimumGreedyWouldMiss(t *testing.T) {
 	result := buildLines(c, nil, Owned{}, 1, nil)[0]
 
 	if result.Score.TraitStrength != 3 {
-		t.Errorf("buildLines encontró TraitStrength=%v (%v), quería 3",
+		t.Errorf("buildLines found TraitStrength=%v (%v), want 3",
 			result.Score.TraitStrength, result.Champions)
 	}
 }
@@ -333,17 +326,17 @@ func TestGenerateVariantsFindsDeepTieSubVariant(t *testing.T) {
 	variants := GenerateVariants(c, board.Board{}, board.Bench{}, 1)
 
 	if len(variants) == 0 {
-		t.Fatal("GenerateVariants no devolvió ninguna variante")
+		t.Fatal("GenerateVariants returned no variants")
 	}
 	if len(variants[0].Children) != 1 {
-		t.Fatalf("esperaba 1 sub-variante, hay %d", len(variants[0].Children))
+		t.Fatalf("got %d sub-variants, want 1", len(variants[0].Children))
 	}
 	if variants[0].Score.TraitStrength != variants[0].Children[0].Score.TraitStrength {
-		t.Errorf("la sub-variante debería empatar en TraitStrength con la principal: %v vs %v",
+		t.Errorf("the sub-variant should tie on TraitStrength with the main one: %v vs %v",
 			variants[0].Score.TraitStrength, variants[0].Children[0].Score.TraitStrength)
 	}
 	if signature(variants[0].Champions) == signature(variants[0].Children[0].Champions) {
-		t.Error("la sub-variante no debería ser exactamente la misma composición que la principal")
+		t.Error("the sub-variant should not be the same composition as the main one")
 	}
 }
 
@@ -358,7 +351,7 @@ func TestRankedCandidatesIsDeterministicOnTies(t *testing.T) {
 	for i := 0; i < 200; i++ {
 		got := bestCandidate(t, c, nil).key
 		if got != first {
-			t.Fatalf("corrida %d: el mejor candidato fue %q, la primera corrida dio %q", i, got, first)
+			t.Fatalf("run %d: best candidate was %q, the first run gave %q", i, got, first)
 		}
 	}
 }
@@ -367,7 +360,7 @@ func TestSignatureIsOrderIndependent(t *testing.T) {
 	a := signature([]string{"Illaoi", "Jinx", "Briar"})
 	b := signature([]string{"Briar", "Illaoi", "Jinx"})
 	if a != b {
-		t.Errorf("signature() depende del orden: %q vs %q", a, b)
+		t.Errorf("signature() depends on order: %q vs %q", a, b)
 	}
 }
 
@@ -385,13 +378,13 @@ func TestGenerateVariantsNeverRepeatsAComposition(t *testing.T) {
 	for _, v := range variants {
 		sig := signature(v.Champions)
 		if seen[sig] {
-			t.Errorf("composición repetida en el árbol: %v", v.Champions)
+			t.Errorf("composition repeated in the tree: %v", v.Champions)
 		}
 		seen[sig] = true
 		for _, child := range v.Children {
 			childSig := signature(child.Champions)
 			if seen[childSig] {
-				t.Errorf("sub-variante repite una composición ya mostrada: %v", child.Champions)
+				t.Errorf("sub-variant repeats a composition already shown: %v", child.Champions)
 			}
 			seen[childSig] = true
 		}

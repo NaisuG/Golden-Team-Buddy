@@ -16,14 +16,14 @@ document.querySelector('#app').innerHTML = `
   <div class="gtb-layout">
     <div id="board-grid" class="board-grid"></div>
 
-    <div class="bench-label">Banca (<span id="bench-count">0</span>/${MAX_BENCH})</div>
+    <div class="bench-label">Bench (<span id="bench-count">0</span>/${MAX_BENCH})</div>
     <div id="bench-row" class="bench-row"></div>
 
     <input id="champion-search" class="champion-search" type="text"
-           placeholder="Buscar campeón por nombre" autocomplete="off" />
+           placeholder="Search champion by name" autocomplete="off" />
     <div id="champion-picker" class="champion-picker"></div>
 
-    <button id="generate-btn" class="generate-btn">Generar variantes</button>
+    <button id="generate-btn" class="generate-btn">Generate variants</button>
     <div id="variants-output" class="variants-output"></div>
   </div>
 `;
@@ -177,7 +177,7 @@ function variantHTML(variant, label, isChild) {
 
 function renderVariants(variants) {
   if (!variants || variants.length === 0) {
-    showMessage('Sin variantes: revisa que haya al menos 1 campeón en el tablero.');
+    showMessage('No variants: place at least 1 champion on the board.');
     return;
   }
   variantsOutput.innerHTML = variants.map((v, i) => {
@@ -191,7 +191,7 @@ function renderVariants(variants) {
 
 async function runGenerateVariants() {
   generateBtn.disabled = true;
-  generateBtn.innerText = 'Generando...';
+  generateBtn.innerText = 'Generating...';
   try {
     const variants = await GenerateVariants(boardChampions, benchChampions);
     renderVariants(variants);
@@ -200,7 +200,7 @@ async function runGenerateVariants() {
     console.error(err);
   } finally {
     generateBtn.disabled = false;
-    generateBtn.innerText = 'Generar variantes';
+    generateBtn.innerText = 'Generate variants';
   }
 }
 
@@ -208,7 +208,7 @@ async function init() {
   try {
     allChampions = await ListChampions();
   } catch (err) {
-    showMessage('No se pudo cargar la lista de campeones: ' + err, true);
+    showMessage('Could not load the champion list: ' + err, true);
     console.error(err);
   }
   render();

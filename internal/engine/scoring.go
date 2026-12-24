@@ -6,7 +6,8 @@ import (
 	"github.com/NaisuG/Golden-Team-Buddy/internal/catalog"
 )
 
-// Score es el puntaje de una composición, desglosado por criterio.
+// Score is the rating of a composition, one field per criterion. The fields are
+// never added up: see lexicographicBetter.
 type Score struct {
 	TraitStrength float64
 	BoardCount    int
@@ -23,7 +24,7 @@ func traitCounts(c *catalog.Catalog, championKeys []string) map[string]int {
 	return counts
 }
 
-// TraitStrength suma el valor de los breakpoints que alcanza una composición.
+// TraitStrength adds up the value of every breakpoint a composition reaches.
 func TraitStrength(c *catalog.Catalog, championKeys []string) float64 {
 	var total float64
 	for traitKey, count := range traitCounts(c, championKeys) {
@@ -32,6 +33,16 @@ func TraitStrength(c *catalog.Catalog, championKeys []string) float64 {
 	return total
 }
 
+// breakpointValue scores the highest breakpoint reached by count champions.
+//
+// Design decision: traits are all or nothing, as in the game. Two champions of a
+// trait that needs three are worth zero, not two thirds. An earlier version gave
+// partial credit and recommended boards full of half-finished traits.
+//
+// Algorithm: the value is the tier squared (1, 4, 9...), so taking one trait
+// further beats opening several at their first tier. The curve is a starting
+// point, not calibrated with match data. Known limit: it looks at the position
+// of the breakpoint, not at its color, so traits with many tiers score higher.
 func breakpointValue(trait catalog.Trait, count int) float64 {
 	var value float64
 	for i, bp := range trait.Breakpoints {
@@ -43,6 +54,7 @@ func breakpointValue(trait catalog.Trait, count int) float64 {
 	return value
 }
 
+// AverageSynergy is the mean Synergy over every pair of champions.
 func AverageSynergy(c *catalog.Catalog, championKeys []string) float64 {
 	if len(championKeys) < 2 {
 		return 0
@@ -64,7 +76,13 @@ func AverageSynergy(c *catalog.Catalog, championKeys []string) float64 {
 	return total / float64(pairs)
 }
 
-// BoardCount cuenta los campeones del tablero que aportan a algún trait activo.
+// BoardCount counts the champions already on the board that contribute to an
+// active trait.
+//
+// Design decision: what the player has built should carry weight without
+// blocking a pivot. Only champions that contribute count, so a useless one is not
+// kept just because it is there. The bench gets no preference: it is owned, but
+// the player has not committed to it.
 func BoardCount(c *catalog.Catalog, championKeys []string, onBoard map[string]bool) int {
 	counts := traitCounts(c, championKeys)
 	count := 0
@@ -82,7 +100,7 @@ func BoardCount(c *catalog.Catalog, championKeys []string, onBoard map[string]bo
 	return count
 }
 
-// ComputeScore calcula todos los criterios de puntaje de una composición.
+// ComputeScore rates a composition on every criterion.
 func ComputeScore(c *catalog.Catalog, championKeys []string, owned Owned) Score {
 	return Score{
 		TraitStrength: TraitStrength(c, championKeys),
@@ -91,13 +109,14 @@ func ComputeScore(c *catalog.Catalog, championKeys []string, owned Owned) Score 
 	}
 }
 
-// ActiveTrait es un trait que alcanzó al menos su primer breakpoint en una composición.
+// ActiveTrait is a trait that reached at least its first breakpoint.
 type ActiveTrait struct {
 	Name  string
 	Count int
 	Style string
 }
 
+// ActiveTraits lists the active traits of a composition, largest first.
 func ActiveTraits(c *catalog.Catalog, championKeys []string) []ActiveTrait {
 	var active []ActiveTrait
 	for traitKey, count := range traitCounts(c, championKeys) {

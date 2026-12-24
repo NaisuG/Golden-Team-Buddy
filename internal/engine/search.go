@@ -1,3 +1,18 @@
+// Package engine suggests Teamfight Tactics compositions.
+//
+// It works like a chess engine that shows several lines at once: it starts from
+// an empty team, adds one champion at a time, keeps the best partial teams, and
+// returns up to three different results with close alternatives.
+//
+//   - odds.go: which champions the shop can offer at each level.
+//   - scoring.go: how good a team is.
+//   - synergy.go: how well two champions fit, used to break ties.
+//   - search.go: how teams are built and which ones are shown.
+//
+// Comments marked "Algorithm" explain how a technique works and why it was used;
+// this part was developed with the help of AI. Comments marked "Design decision"
+// record my choices about how the tool should behave, based on how the game is
+// played.
 package engine
 
 import (
@@ -8,7 +23,10 @@ import (
 	"github.com/NaisuG/Golden-Team-Buddy/internal/catalog"
 )
 
-// TargetSize devuelve cuántos campeones debe tener una línea según el nivel.
+// TargetSize is how many champions a line should have at each level.
+//
+// Design decision: it aims past the current level, because the point of a plan is
+// where to go next, not only what fits today.
 func TargetSize(level int) int {
 	switch {
 	case level == 0:
@@ -29,6 +47,14 @@ type candidateScore struct {
 	score Score
 }
 
+// isReachable tells if a champion can be part of a line: the player has it, or
+// the shop can offer it at this level.
+//
+// Design decision: reachability is a filter, not part of the score. A champion
+// that cannot appear is discarded, instead of making a line slightly worse.
+//
+// Design decision: every champion is treated as unlocked. Set 19 hides some until
+// a condition is met during the match, and GTB does not model match state.
 func isReachable(c *catalog.Catalog, key string, owned Owned, level int) bool {
 	if owned.Has(key) {
 		return true
@@ -37,9 +63,6 @@ func isReachable(c *catalog.Catalog, key string, owned Owned, level int) bool {
 	if !ok {
 		return false
 	}
-	if champ.Unlockable {
-		return false // no sale en tienda hasta desbloquearlo en la partida
-	}
 	odds, ok := OddsOf(level, champ.Cost)
 	if !ok {
 		return true
@@ -47,6 +70,16 @@ func isReachable(c *catalog.Catalog, key string, owned Owned, level int) bool {
 	return odds > 0
 }
 
+// lexicographicBetter compares two scores criterion by criterion, and only moves
+// to the next one on an exact tie:
+//
+//  1. TraitStrength: breakpoints actually reached.
+//  2. BoardCount: how much of the current board is kept.
+//  3. Synergy: how well the champions fit together.
+//
+// Algorithm: a weighted sum was tried first. It let a high synergy make up for a
+// trait that never activated, and tuning the weights only moved the problem around.
+// In a cascade, a lower criterion can never outweigh a higher one.
 func lexicographicBetter(a, b Score) bool {
 	if a.TraitStrength != b.TraitStrength {
 		return a.TraitStrength > b.TraitStrength
@@ -57,6 +90,11 @@ func lexicographicBetter(a, b Score) bool {
 	return a.Synergy > b.Synergy
 }
 
+// rankedCandidates scores every champion that could extend line, best first.
+//
+// Algorithm: Go iterates maps in random order, so ties would change between runs.
+// Sorting the keys first and then sorting stably makes ties resolve by key: the
+// same input always gives the same output.
 func rankedCandidates(c *catalog.Catalog, line []string, owned Owned, level int, excluded map[string]bool) []candidateScore {
 	used := make(map[string]bool, len(line))
 	for _, key := range line {
@@ -91,7 +129,7 @@ func rankedCandidates(c *catalog.Catalog, line []string, owned Owned, level int,
 	return results
 }
 
-// Variant es una composición sugerida, con sus sub-variantes equivalentes.
+// Variant is a suggested composition, with its equivalent alternatives.
 type Variant struct {
 	Champions []string
 	Traits    []ActiveTrait
@@ -99,6 +137,7 @@ type Variant struct {
 	Children  []Variant
 }
 
+// beamWidth is how many partial teams stay alive at each step.
 const beamWidth = 10
 
 type beamEntry struct {
@@ -106,6 +145,8 @@ type beamEntry struct {
 	score Score
 }
 
+// dedupeBeam drops teams with the same champions added in a different order, so
+// they do not fill the beam with copies of one team.
 func dedupeBeam(entries []beamEntry) []beamEntry {
 	seen := make(map[string]bool, len(entries))
 	result := make([]beamEntry, 0, len(entries))
@@ -120,6 +161,16 @@ func dedupeBeam(entries []beamEntry) []beamEntry {
 	return result
 }
 
+// buildLines grows teams from seed up to the target size and returns the best
+// ones found, best first.
+//
+// Algorithm: this is a beam search. A greedy search, which keeps only the best
+// team at each step, was tried first and got stuck: a champion that looks best now
+// can close the way to a better trait two picks later. Trying every combination
+// is not an option either: choosing 8 out of 94 champions gives more than 10^11
+// teams. A beam keeps the 10 best partial teams at each step, so a slower start
+// can still win. It is a heuristic: it does not guarantee the best possible team.
+// See TestBuildLinesFindsOptimumGreedyWouldMiss.
 func buildLines(c *catalog.Catalog, seed []string, owned Owned, level int, excluded map[string]bool) []Variant {
 	target := TargetSize(level)
 	seedLine := append([]string{}, seed...)
@@ -158,17 +209,29 @@ func buildLines(c *catalog.Catalog, seed []string, owned Owned, level int, exclu
 	return variants
 }
 
+// signature identifies a team by its champions, whatever their order.
 func signature(championKeys []string) string {
 	sorted := append([]string{}, championKeys...)
 	sort.Strings(sorted)
 	return strings.Join(sorted, "|")
 }
 
+// showSubVariant tells if a runner-up is worth showing as an alternative: it must
+// tie on trait strength and on what it keeps from the board. Anything else is a
+// worse option, not an equivalent one.
 func showSubVariant(best, runnerUp Score) bool {
 	return best.TraitStrength == runnerUp.TraitStrength && best.BoardCount == runnerUp.BoardCount
 }
 
-// GenerateVariants arma hasta tres composiciones distintas con beam search.
+// GenerateVariants returns up to three different compositions, each with at most
+// one alternative.
+//
+// Design decision: owned champions are not forced into the result. They compete
+// for a slot like any other, so the engine can suggest benching one of them.
+//
+// Algorithm: to get different lines, the first champion of each result is excluded
+// from the next searches. The alternative comes from the same beam, so a tie that
+// only shows up several picks in is still found.
 func GenerateVariants(c *catalog.Catalog, brd board.Board, bch board.Bench, level int) []Variant {
 	owned := NewOwned(brd, bch)
 

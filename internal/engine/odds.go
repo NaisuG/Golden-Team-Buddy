@@ -1,5 +1,6 @@
 package engine
 
+// PoolSize is how many copies of each champion the shared pool holds, by cost.
 var PoolSize = map[int]int{
 	1: 30,
 	2: 25,
@@ -8,7 +9,7 @@ var PoolSize = map[int]int{
 	5: 9,
 }
 
-// ShopOddsByLevel es la probabilidad de tienda por nivel y costo de campeón (Set 19).
+// ShopOddsByLevel is the chance of a shop slot showing each cost, by level (Set 19).
 var ShopOddsByLevel = map[int]map[int]float64{
 	1:  {1: 1.00, 2: 0.00, 3: 0.00, 4: 0.00, 5: 0.00},
 	2:  {1: 1.00, 2: 0.00, 3: 0.00, 4: 0.00, 5: 0.00},
@@ -22,7 +23,13 @@ var ShopOddsByLevel = map[int]map[int]float64{
 	10: {1: 0.05, 2: 0.10, 3: 0.20, 4: 0.40, 5: 0.25},
 }
 
+// OddsOf returns the shop odds of a cost at a level, and false if unknown.
+//
+// Champions that cost 7 have no odds of their own: they show up in the 5-cost slot.
 func OddsOf(level, cost int) (float64, bool) {
+	if cost == 7 {
+		cost = 5
+	}
 	byCost, ok := ShopOddsByLevel[level]
 	if !ok {
 		return 0, false

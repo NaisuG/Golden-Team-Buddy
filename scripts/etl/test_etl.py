@@ -1,6 +1,6 @@
-"""Tests del ETL, sin red.
+"""ETL tests, no network needed.
 
-Correr con: python -m unittest discover -s scripts/etl
+Run with: python -m unittest discover -s scripts/etl
 """
 
 import unittest
@@ -28,7 +28,7 @@ def ddragon_traits():
     return {"data": {
         "DA_KDA19": {"id": "DA_KDA19", "name": "K/DA", "image": {"full": "DA_KDA19.png", "group": "tft-trait"}},
         "DA_Producer": {"id": "DA_Producer", "name": "Producer"},
-        # Data Dragon trae traits que ningún campeón tiene de base: no estorban.
+        # Data Dragon lists traits that no champion starts with: they are ignored.
         "DA_Superstar": {"id": "DA_Superstar", "name": "Superstar"},
     }}
 
@@ -43,8 +43,8 @@ def curated():
         },
         "champions": {
             "DA_19_Ahri": {"name": "Ahri", "traits": ["DA_KDA19"]},
-            "DA_AkaliKDA19": {"name": "Akali (K/DA)", "traits": ["DA_KDA19"], "unlockable": True},
-            "DA_Sona19": {"name": "Sona", "traits": ["DA_Producer"], "unlockable": True},
+            "DA_AkaliKDA19": {"name": "Akali (K/DA)", "traits": ["DA_KDA19"]},
+            "DA_Sona19": {"name": "Sona", "traits": ["DA_Producer"]},
         },
     }
 
@@ -69,10 +69,6 @@ class BuildCatalogTest(unittest.TestCase):
     def test_curated_name_tells_repeated_champions_apart(self):
         champions, _ = build()
         self.assertEqual(champions[1]["name"], "Akali (K/DA)")
-
-    def test_unlockable_flag(self):
-        champions, _ = build()
-        self.assertEqual([c.get("unlockable", False) for c in champions], [False, True, True])
 
     def test_empty_image_gives_no_url(self):
         champions, _ = build()
@@ -102,12 +98,12 @@ class BuildCatalogErrorTest(unittest.TestCase):
     def test_champion_missing_in_curated(self):
         cur = curated()
         del cur["champions"]["DA_19_Ahri"]
-        self.assert_data_error("falta en set19.json", cur=cur)
+        self.assert_data_error("missing in set19.json", cur=cur)
 
     def test_champion_missing_in_ddragon(self):
         dd = ddragon_champions()
         del dd["data"]["DA_19_Ahri"]
-        self.assert_data_error("no en Data Dragon", dd_champ=dd)
+        self.assert_data_error("not in Data Dragon", dd_champ=dd)
 
     def test_champion_with_undefined_trait(self):
         cur = curated()
@@ -122,27 +118,22 @@ class BuildCatalogErrorTest(unittest.TestCase):
     def test_trait_without_champions(self):
         cur = curated()
         cur["traits"]["DA_Superstar"] = {"name": "Superstar", "styles": [{"min": 1, "style": "unique"}]}
-        self.assert_data_error("ningún campeón", cur=cur)
+        self.assert_data_error("not used by any champion", cur=cur)
 
     def test_unknown_style(self):
         cur = curated()
         cur["traits"]["DA_KDA19"]["styles"][0]["style"] = "platinum"
-        self.assert_data_error("color desconocido", cur=cur)
+        self.assert_data_error("unknown color", cur=cur)
 
     def test_unsorted_breakpoints(self):
         cur = curated()
         cur["traits"]["DA_KDA19"]["styles"].reverse()
-        self.assert_data_error("desordenados", cur=cur)
-
-    def test_special_cost_must_be_unlockable(self):
-        cur = curated()
-        del cur["champions"]["DA_Sona19"]["unlockable"]
-        self.assert_data_error("no está marcado como desbloqueable", cur=cur)
+        self.assert_data_error("out of order", cur=cur)
 
     def test_unexpected_cost(self):
         dd = ddragon_champions()
         dd["data"]["DA_19_Ahri"]["cost"] = 6
-        self.assert_data_error("costo inesperado", dd_champ=dd)
+        self.assert_data_error("unexpected cost", dd_champ=dd)
 
 
 if __name__ == "__main__":

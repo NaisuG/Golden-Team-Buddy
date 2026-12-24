@@ -1,41 +1,67 @@
 # Golden Team Buddy
 
-Planificador de composiciones para Teamfight Tactics, de escritorio. Eliges un punto de partida (campeones en tablero y banca) y GTB arma hasta tres composiciones hacia las que avanzar, cada una con una posible sub-variante, para estudiar opciones antes o después de jugar.
+[Versión en español](README.es.md)
 
-GTB no lee el cliente ni la partida en curso: trabaja solo con los campeones que tú ingresas y con datos estáticos del set.
+A desktop planner for Teamfight Tactics compositions. You pick a starting point (champions on your board and bench) and GTB builds up to three compositions to work towards, each with a close alternative, so you can study your options before or after a match.
+
+GTB does not read the game client or the match in progress. It only works with the champions you enter and static data about the set.
 
 ## Stack
 
-- Go + [Wails v2](https://wails.io)
-- JavaScript (Vite) para la interfaz
-- Python (solo librería estándar) para el ETL de datos
+- Go and [Wails v2](https://wails.io)
+- JavaScript (Vite) for the interface
+- Python (standard library only) for the data pipeline
 
-## Cómo funciona
+## How it works
 
-El motor (`internal/engine`) arma las composiciones con un beam search. Cada línea se compara en cascada:
+The engine (`internal/engine`) starts from an empty team and adds one champion at a time with a **beam search**: at each step it keeps the 10 best partial teams instead of only one, so a slower start can still win. Teams are compared criterion by criterion, moving to the next one only on an exact tie:
 
-1. Fuerza de traits: breakpoints cruzados.
-2. Campeones del tablero que aportan a un trait activo (la banca no tiene preferencia, solo cuenta como gratis).
-3. Sinergia promedio entre pares de campeones: similitud coseno entre vectores multi-hot de traits (vectores construidos a partir de los traits de cada campeón, no embeddings entrenados).
+1. **Trait strength**: breakpoints actually reached.
+2. **Board kept**: champions already on the board that contribute to an active trait.
+3. **Synergy**: average cosine similarity between the champions' trait vectors. These are built by hand from the trait list, they are not learned embeddings.
 
-Solo se consideran campeones que pueden aparecer en tienda al nivel actual. Los que hay que desbloquear durante la partida solo entran si ya los tienes.
+Only champions that the shop can offer at the current level are considered. The same input always gives the same output.
 
-## Estructura
+### Design decisions
+
+| Decision | Why |
+| --- | --- |
+| Traits are all or nothing | In the game, two champions of a trait that needs three give no bonus. Partial credit led to boards full of half-finished traits. |
+| Criteria in a cascade, not a weighted sum | With weights, high synergy could make up for a trait that never activated. |
+| Board and bench are different things | Benched champions do not activate traits, and having bought one is not a commitment to play it. |
+| Owned champions are never forced in | They compete like any other, so the engine can suggest benching one. |
+| Every champion counts as unlocked | GTB does not model match state, and unlock conditions are met during the match. |
+| Data embedded in the binary | No database, no connection and nothing to install. |
+
+The comments in the engine go into more detail: "Algorithm" explains how a technique works and why it was used, and "Design decision" records a choice about how the tool should behave.
+
+### Known limits
+
+- Every champion is treated as already unlocked. In Set 19, 32 of the 94 only appear after a condition is met during the match, so a suggestion may include one you cannot buy yet.
+- The two versions of Akali can be suggested together, which the game does not allow.
+- The current board weighs little against trait strength, so the engine often suggests changing most of it.
+- A trait's value depends on the position of its breakpoint, not on its color.
+- The level is taken from the number of champions on the board.
+- K/DA counts star levels in the game. Here each champion counts as one.
+- Baron Nashor takes two team slots in the game. Here he takes one.
+
+## Project structure
 
 ```
-app.go, main.go        Entrada de Wails y bindings con el frontend
-internal/catalog       Modelo de datos, carga y validación del catálogo embebido
-internal/engine        Probabilidades, puntaje y búsqueda
-internal/board         Tablero y banca
-frontend/              Interfaz
-scripts/etl/           Descarga, cruce y validación de datos (etl.py) y sus tests
-cmd/checkdata/         Prueba rápida del motor por consola
+app.go, main.go        Wails entry point and frontend bindings
+internal/catalog       Data model, loading and validation of the embedded catalog
+internal/engine        Shop odds, scoring and search
+internal/board         Board and bench
+frontend/              Interface
+scripts/etl/           Data pipeline (etl.py), trait data and tests
+cmd/checkdata/         Runs the engine from the console
 ```
 
-## Desarrollo
+## Development
 
 ```bash
-wails dev
+wails dev      # run the app
+wails build    # build the executable
 ```
 
 ```bash
@@ -43,57 +69,48 @@ go test ./...
 python -m unittest discover -s scripts/etl
 ```
 
-```bash
-wails build
-```
-
-Probar el motor por consola, con o sin tablero inicial (keys del catálogo, ej. `DA_Sett19`):
+Try the engine from the console, with or without a starting board (catalog keys, e.g. `DA_Sett19`):
 
 ```bash
 go run ./cmd/checkdata [key ...]
 ```
 
-## Próximas versiones
+## Data
 
-Puntos abiertos del motor, que se abordan en el revamp:
-
-- Lo que ya tienes en el tablero pesa poco frente a la fuerza de traits, así que muchas veces sugiere cambiar casi todo.
-- El puntaje de un trait depende de cuántos breakpoints tiene y no de su color (bronce, plata, oro, cromático).
-- El nivel se calcula a partir de la cantidad de campeones en el tablero, en vez de ser un dato propio.
-- K/DA cuenta niveles de estrella y no campeones; hoy se cuenta un punto por campeón.
-- Los campeones desbloqueables no se sugieren, aunque estés cerca de cumplir su condición.
-- Baron Nashor ocupa dos espacios del equipo y hoy cuenta como uno.
-
-## Datos
-
-El catálogo va embebido en el binario (`internal/catalog/data/`), así que la app no necesita conexión ni base de datos. Se genera con:
+The catalog in `internal/catalog/data/` is generated with:
 
 ```bash
-python scripts/etl/etl.py            # set 19, última versión de Data Dragon
-python scripts/etl/etl.py --offline  # rehace la salida con lo ya descargado en scripts/etl/raw/
+python scripts/etl/etl.py            # set 19, latest Data Dragon version
+python scripts/etl/etl.py --offline  # rebuild from what is already in scripts/etl/raw/
 ```
 
-Fuentes:
+Sources:
 
-- [Data Dragon](https://developer.riotgames.com/docs/tft), oficial de Riot: campeones del set, costo, imágenes y lista de traits.
-- `scripts/etl/set19.json`, mantenido en este repo: los traits de cada campeón, los breakpoints y qué campeones hay que desbloquear. Riot no publica esos datos, y CommunityDragon no los tiene desde el Set 19, cuando TFT pasó a su propio cliente. Las páginas usadas para armarlo y contrastarlo están en el campo `sources`.
+- [Data Dragon](https://developer.riotgames.com/docs/tft), official from Riot: champions in the set, costs, images and the list of traits.
+- `scripts/etl/set19.json`, kept in this repo: the traits of each champion and the trait breakpoints. Riot does not publish them, and CommunityDragon has no data since Set 19, when TFT moved to its own client. The pages used to write and cross-check it are listed in its `sources` field.
 
-El ETL cruza las dos fuentes y no escribe nada si no cuadran (un campeón que falta o sobra, un trait inexistente, un color desconocido). Al terminar imprime la tabla de breakpoints para revisarla contra el juego. Además, un test de Go (`TestEmbeddedCatalogIsValid`) valida el catálogo embebido.
+The pipeline writes nothing if the two sources disagree (a missing or extra champion, a trait that does not exist, an unknown color). A Go test (`TestEmbeddedCatalogIsValid`) also checks the embedded catalog.
 
-Para un set nuevo: crear `scripts/etl/set<N>.json` y correr `etl.py --set <N>`. Si un parche cambia un trait, basta con editar ese archivo y volver a correr el ETL.
+For a new set, write `scripts/etl/set<N>.json` and run `etl.py --set <N>`. If a patch changes a trait, edit that file and run it again.
 
-## Cumplimiento con las políticas de Riot
+## Authorship
 
-GTB se diseñó contra la [política de desarrolladores de TFT](https://support-developer.riotgames.com/hc/en-us/articles/22698732381587-Teamfight-Tactics):
+Golden Team Buddy is my personal project: the Go application, the Wails integration, the interface and the data pipeline.
 
-- Es un planificador de uso fuera de partida: no lee el cliente, la memoria del juego ni el estado de la partida, no es overlay y no sigue a rivales.
-- Muestra varias opciones (tres composiciones y sub-variantes) en lugar de dictar una sola jugada.
-- No usa la API de Riot ni claves de API, no muestra win rates y no es comercial.
+The search and scoring algorithms were developed with the help of AI, under my own design decisions: the ones in the table above, marked as "Design decision" in the code.
 
-Pendiente antes de distribuir el ejecutable al público: registrar el producto en el [Developer Portal](https://developer.riotgames.com), que la política exige a todo producto que sirva a jugadores, use o no la API.
+## Riot policies
 
-## Aviso legal
+GTB was designed around the [TFT developer policy](https://support-developer.riotgames.com/hc/en-us/articles/22698732381587-Teamfight-Tactics):
+
+- It is meant for use outside a match: it does not read the client, the game's memory or the match state, it is not an overlay, and it does not track opponents.
+- It shows several options (three compositions and their alternatives) instead of dictating a single play.
+- It does not use the Riot API or API keys, does not show win rates, and is not commercial.
+
+Pending before the executable is distributed: registering the product on the [Developer Portal](https://developer.riotgames.com), which the policy requires for any product that serves players, whether or not it uses the API.
+
+## Legal
 
 Golden Team Buddy isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
-Proyecto personal sin fines comerciales.
+Personal, non-commercial project.

@@ -24,7 +24,7 @@ func TestSynergySharedTraitIsCloserThanNone(t *testing.T) {
 	noSharedTrait := Synergy(illaoi, caitlyn)
 
 	if sharedTrait <= noSharedTrait {
-		t.Errorf("Illaoi-Jinx (comparten Anima) = %.2f, debería ser mayor que Illaoi-Caitlyn (nada en común) = %.2f",
+		t.Errorf("Illaoi-Jinx (share Anima) = %.2f, should be higher than Illaoi-Caitlyn (nothing in common) = %.2f",
 			sharedTrait, noSharedTrait)
 	}
 }
@@ -49,15 +49,15 @@ func TestSynergyCases(t *testing.T) {
 		a, b     Vector
 		expected float64
 	}{
-		{name: "vectores idénticos", a: identical, b: identical, expected: 1.0},
-		{name: "sin traits en común", a: identical, b: noOverlap, expected: 0.0},
-		{name: "vector vacío", a: empty, b: identical, expected: 0.0},
+		{name: "identical vectors", a: identical, b: identical, expected: 1.0},
+		{name: "no traits in common", a: identical, b: noOverlap, expected: 0.0},
+		{name: "empty vector", a: empty, b: identical, expected: 0.0},
 	}
 
 	for _, c := range cases {
 		got := Synergy(c.a, c.b)
 		if !floatsEqual(got, c.expected) {
-			t.Errorf("%s: Synergy() = %f, quería %f", c.name, got, c.expected)
+			t.Errorf("%s: Synergy() = %f, want %f", c.name, got, c.expected)
 		}
 	}
 }

@@ -20,8 +20,7 @@
       "traits": [
         "DA_KDA19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_AkaliKDA19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_AkaliKDA19.png"
     },
     {
       "key": "DA_Akali_TrueDamage19",
@@ -31,8 +30,7 @@
         "DA_TrueDamage19",
         "DA_Akali_TrueDamage19_UniqueTrait"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Akali_TrueDamage19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Akali_TrueDamage19.png"
     },
     {
       "key": "DA_Alistar19",
@@ -41,8 +39,7 @@
       "traits": [
         "DA_Alistar19_UniqueTrait"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alistar19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alistar19.png"
     },
     {
       "key": "DA_Alune19",
@@ -53,8 +50,7 @@
         "DA_Manager19",
         "DA_Prodigy19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Alune19.png"
     },
     {
       "key": "DA_Amumu19",
@@ -83,8 +79,7 @@
       "traits": [
         "DA_Heartsteel19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aphelios19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Aphelios19.png"
     },
     {
       "key": "DA_Ashe19",
@@ -94,8 +89,7 @@
         "DA_OceanSong19",
         "DA_Swiftstriker19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ashe19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Ashe19.png"
     },
     {
       "key": "DA_Aurora19",
@@ -124,8 +118,7 @@
       "traits": [
         "DA_BaronNashor19_UniqueTrait"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_BaronNashor19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_BaronNashor19.png"
     },
     {
       "key": "DA_Braum19",
@@ -206,8 +199,7 @@
         "DA_KDA19",
         "DA_Renegade19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Evelynn19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Evelynn19.png"
     },
     {
       "key": "DA_Ezreal19",
@@ -277,8 +269,7 @@
         "DA_IonicSpark19",
         "DA_Gwen19_UniqueTrait"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gwen19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Gwen19.png"
     },
     {
       "key": "DA_Illaoi19",
@@ -299,8 +290,7 @@
         "DA_Heavenscale19",
         "DA_Prodigy19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Janna19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Janna19.png"
     },
     {
       "key": "DA_Jax19",
@@ -331,8 +321,7 @@
         "DA_IonicSpark19",
         "DA_Hitmaker19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jinx19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Jinx19.png"
     },
     {
       "key": "DA_KSante19",
@@ -382,8 +371,7 @@
         "DA_Pentakill19",
         "DA_Swiftstriker19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayle19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kayle19.png"
     },
     {
       "key": "DA_Kayn19",
@@ -413,8 +401,7 @@
         "DA_GlitterBomb19",
         "DA_Frontman19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Kobuko19.png"
     },
     {
       "key": "DA_LeeSin19",
@@ -423,8 +410,7 @@
       "traits": [
         "DA_Heavenscale19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_LeeSin19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_LeeSin19.png"
     },
     {
       "key": "DA_Leona19",
@@ -476,8 +462,7 @@
         "DA_GlitterBomb19",
         "DA_Choreographer19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lulu19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Lulu19.png"
     },
     {
       "key": "DA_Lux19",
@@ -526,8 +511,7 @@
       "traits": [
         "DA_Pentakill19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mordekaiser19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Mordekaiser19.png"
     },
     {
       "key": "DA_Nasus19",
@@ -589,8 +573,7 @@
         "DA_DemonVision19",
         "DA_Renegade19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Pyke19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Pyke19.png"
     },
     {
       "key": "DA_Qiyana19",
@@ -610,8 +593,7 @@
         "DA_Rakan19_UniqueTrait",
         "DA_Choreographer19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rakan19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Rakan19.png"
     },
     {
       "key": "DA_Rell19",
@@ -652,8 +634,7 @@
         "DA_Renegade19",
         "DA_Trickshot19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Samira19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Samira19.png"
     },
     {
       "key": "DA_Senna19",
@@ -672,8 +653,7 @@
       "traits": [
         "DA_Seraphine19_IndieTrait"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Seraphine19_Indie.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Seraphine19_Indie.png"
     },
     {
       "key": "DA_Sett19",
@@ -703,8 +683,7 @@
         "DA_Jazz19",
         "DA_Mosher19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Smeech19.png"
     },
     {
       "key": "DA_Sona19",
@@ -714,8 +693,7 @@
         "DA_Sona19_UniqueTrait",
         "DA_Collab19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sona19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Sona19.png"
     },
     {
       "key": "DA_Swain19",
@@ -746,8 +724,7 @@
         "DA_OceanSong19",
         "DA_Encore19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taliyah19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Taliyah19.png"
     },
     {
       "key": "DA_Taric19",
@@ -767,8 +744,7 @@
         "DA_GlitterBomb19",
         "DA_Teemo19_UniqueTrait"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Teemo19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Teemo19.png"
     },
     {
       "key": "DA_Thresh19",
@@ -778,8 +754,7 @@
         "DA_Virtuosos19",
         "DA_Frontman19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Thresh19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Thresh19.png"
     },
     {
       "key": "DA_Tibbers19",
@@ -789,8 +764,7 @@
         "DA_IonicSpark19",
         "DA_Bodyguard19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tibbers19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tibbers19.png"
     },
     {
       "key": "DA_Tristana19",
@@ -800,8 +774,7 @@
         "DA_GlitterBomb19",
         "DA_Hitmaker19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tristana19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Tristana19.png"
     },
     {
       "key": "DA_TwistedFate19",
@@ -831,8 +804,7 @@
         "DA_DemonVision19",
         "DA_Trickshot19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vayne19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vayne19.png"
     },
     {
       "key": "DA_Vi19",
@@ -863,8 +835,7 @@
         "DA_Virtuosos19",
         "DA_Arcanist19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vladimir19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Vladimir19.png"
     },
     {
       "key": "DA_Wukong19",
@@ -873,8 +844,7 @@
       "traits": [
         "DA_Heavenscale19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Wukong19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Wukong19.png"
     },
     {
       "key": "DA_Xayah19",
@@ -894,8 +864,7 @@
         "DA_TrueDamage19",
         "DA_Mosher19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yasuo19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Yasuo19.png"
     },
     {
       "key": "DA_Yone19",
@@ -945,8 +914,7 @@
         "DA_OceanSong19",
         "DA_Juggernaut19"
       ],
-      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zac19.png",
-      "unlockable": true
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-champion/DA_Zac19.png"
     },
     {
       "key": "DA_Zeri19",

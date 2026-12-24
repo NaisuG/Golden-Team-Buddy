@@ -5,7 +5,7 @@ type Breakpoint struct {
 	Min   int    `json:"min"`
 }
 
-// Trait es un rasgo del set con sus breakpoints, ordenados de menor a mayor.
+// Trait is a set trait with its breakpoints, sorted from lowest to highest.
 type Trait struct {
 	Key         string       `json:"key"`
 	Name        string       `json:"name"`
@@ -13,20 +13,19 @@ type Trait struct {
 	ImageURL    string       `json:"imageUrl,omitempty"`
 }
 
-// Champion es un campeón del set. Cost es su costo en tienda: 1 a 5, o 7 para
-// los especiales. Unlockable indica que no sale en tienda hasta cumplir su
-// condición dentro de la partida.
+// Champion is a champion of the set. Cost is its shop cost: 1 to 5, or 7 for the
+// special ones. Key and Name differ (two champions are called Akali), so all
+// logic uses Key and Name is only for display.
 type Champion struct {
-	Key        string   `json:"key"`
-	Name       string   `json:"name"`
-	Cost       int      `json:"cost"`
-	Traits     []string `json:"traits"`
-	ImageURL   string   `json:"imageUrl,omitempty"`
-	Unlockable bool     `json:"unlockable,omitempty"`
+	Key      string   `json:"key"`
+	Name     string   `json:"name"`
+	Cost     int      `json:"cost"`
+	Traits   []string `json:"traits"`
+	ImageURL string   `json:"imageUrl,omitempty"`
 }
 
-// Catalog contiene los campeones y traits del set, indexados por su key.
-// Set y Patch dicen a qué set y parche de TFT corresponden los datos.
+// Catalog holds the champions and traits of a set, indexed by key.
+// Set and Patch tell which TFT set and patch the data belongs to.
 type Catalog struct {
 	Set       int
 	Patch     string

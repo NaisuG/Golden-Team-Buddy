@@ -1,7 +1,7 @@
-// checkdata prueba el motor por consola con el catálogo embebido.
+// checkdata runs the engine from the console against the embedded catalog.
 //
-// Uso: go run ./cmd/checkdata [key del tablero ...]
-// Sin argumentos usa el primer campeón de costo 1, ordenado por key.
+// Usage: go run ./cmd/checkdata [board champion key ...]
+// With no arguments it uses the first 1-cost champion, sorted by key.
 package main
 
 import (
@@ -21,9 +21,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("Set %d, parche %s: %d campeones, %d traits\n", c.Set, c.Patch, len(c.Champions), len(c.Traits))
+	fmt.Printf("Set %d, patch %s: %d champions, %d traits\n", c.Set, c.Patch, len(c.Champions), len(c.Traits))
 	for _, e := range c.Validate() {
-		fmt.Println("problema en el catálogo:", e)
+		fmt.Println("catalog problem:", e)
 	}
 
 	keys := os.Args[1:]
@@ -34,7 +34,7 @@ func main() {
 	if err := board.Validate(c, brd, board.Bench{}); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println("Tablero:", names(c, keys))
+	fmt.Println("Board:", names(c, keys))
 
 	variants := engine.GenerateVariants(c, brd, board.Bench{}, brd.Level())
 	for i, v := range variants {
@@ -53,7 +53,7 @@ func firstCheapest(c *catalog.Catalog) string {
 		}
 	}
 	if len(keys) == 0 {
-		log.Fatal("el catálogo no tiene campeones de costo 1")
+		log.Fatal("the catalog has no 1-cost champions")
 	}
 	sort.Strings(keys)
 	return keys[0]

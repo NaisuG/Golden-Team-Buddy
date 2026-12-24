@@ -14,21 +14,21 @@ func TestLoadFromBytes(t *testing.T) {
 
 	illaoi, ok := c.Champions["Illaoi"]
 	if !ok {
-		t.Fatal("Illaoi no se cargó")
+		t.Fatal("Illaoi was not loaded")
 	}
 	if illaoi.Cost != 3 {
-		t.Errorf("Illaoi.Cost = %d, quería 3", illaoi.Cost)
+		t.Errorf("Illaoi.Cost = %d, want 3", illaoi.Cost)
 	}
 
 	anima, ok := c.Traits["Anima"]
 	if !ok {
-		t.Fatal("Anima no se cargó")
+		t.Fatal("Anima was not loaded")
 	}
 	if len(anima.Breakpoints) != 2 {
-		t.Fatalf("Anima tiene %d breakpoints, quería 2", len(anima.Breakpoints))
+		t.Fatalf("Anima has %d breakpoints, want 2", len(anima.Breakpoints))
 	}
 	if anima.Breakpoints[1].Min != 5 {
-		t.Errorf("segundo breakpoint de Anima: Min = %d, quería 5", anima.Breakpoints[1].Min)
+		t.Errorf("second Anima breakpoint: Min = %d, want 5", anima.Breakpoints[1].Min)
 	}
 }
 
@@ -41,7 +41,7 @@ func TestLoadFromBytesReadsSetAndPatch(t *testing.T) {
 		t.Fatalf("loadFromBytes() error = %v", err)
 	}
 	if c.Set != 19 || c.Patch != "16.24.1" {
-		t.Errorf("Set/Patch = %d/%q, quería 19/16.24.1", c.Set, c.Patch)
+		t.Errorf("Set/Patch = %d/%q, want 19/16.24.1", c.Set, c.Patch)
 	}
 	if got := c.Champions["TFT19_Ahri"].ImageURL; got != "https://example.com/ahri.png" {
 		t.Errorf("ImageURL = %q", got)
@@ -53,18 +53,18 @@ func TestValidateFindsProblems(t *testing.T) {
 	c.Traits["Good"] = Trait{Key: "Good", Breakpoints: []Breakpoint{{Min: 2}, {Min: 4}}}
 	c.Traits["Unsorted"] = Trait{Key: "Unsorted", Breakpoints: []Breakpoint{{Min: 4}, {Min: 2}}}
 	c.Champions["Ok"] = Champion{Key: "Ok", Cost: 1, Traits: []string{"Good"}}
-	c.Champions["BadCost"] = Champion{Key: "BadCost", Cost: 7, Traits: []string{"Good"}}
-	c.Champions["Special"] = Champion{Key: "Special", Cost: 7, Unlockable: true, Traits: []string{"Good"}}
+	c.Champions["BadCost"] = Champion{Key: "BadCost", Cost: 6, Traits: []string{"Good"}}
+	c.Champions["Special"] = Champion{Key: "Special", Cost: 7, Traits: []string{"Good"}}
 	c.Champions["Ghost"] = Champion{Key: "Ghost", Cost: 2, Traits: []string{"Missing"}}
 
 	errs := c.Validate()
 	if len(errs) != 3 {
-		t.Fatalf("Validate() encontró %d problemas, quería 3: %v", len(errs), errs)
+		t.Fatalf("Validate() found %d problems, want 3: %v", len(errs), errs)
 	}
 }
 
-// El catálogo embebido es el que se distribuye en el binario: cualquier
-// dato roto que deje pasar el ETL lo frena este test en CI.
+// The embedded catalog ships inside the binary, so this test stops in CI any
+// broken data that got past the ETL.
 func TestEmbeddedCatalogIsValid(t *testing.T) {
 	c, err := LoadEmbedded()
 	if err != nil {
@@ -81,9 +81,9 @@ func TestLoadEmbedded(t *testing.T) {
 		t.Fatalf("LoadEmbedded() error = %v", err)
 	}
 	if len(c.Champions) == 0 {
-		t.Error("LoadEmbedded() no cargó ningún campeón")
+		t.Error("LoadEmbedded() loaded no champions")
 	}
 	if len(c.Traits) == 0 {
-		t.Error("LoadEmbedded() no cargó ningún trait")
+		t.Error("LoadEmbedded() loaded no traits")
 	}
 }

@@ -2,7 +2,8 @@ package engine
 
 import "github.com/NaisuG/Golden-Team-Buddy/internal/board"
 
-// Owned son los campeones que el jugador ya tiene, separados en tablero y banca.
+// Owned is what the player already has, split into board and bench: both are free
+// to use, but only the board counts as commitment (see BoardCount).
 type Owned struct {
 	Board map[string]bool
 	Bench map[string]bool

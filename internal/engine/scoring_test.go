@@ -32,15 +32,15 @@ func TestTraitStrengthBreakpoints(t *testing.T) {
 		team     []string
 		expected float64
 	}{
-		{name: "2 Anima, no activa nada", team: []string{"Illaoi", "Jinx"}, expected: 0},
-		{name: "3 Anima, bronce (tier 1)", team: []string{"Illaoi", "Jinx", "Briar"}, expected: 1},
-		{name: "5 Anima, oro (tier 2)", team: []string{"Illaoi", "Jinx", "Briar", "Aurora", "Meepsie"}, expected: 4},
+		{name: "2 Anima, nothing active", team: []string{"Illaoi", "Jinx"}, expected: 0},
+		{name: "3 Anima, bronze (tier 1)", team: []string{"Illaoi", "Jinx", "Briar"}, expected: 1},
+		{name: "5 Anima, gold (tier 2)", team: []string{"Illaoi", "Jinx", "Briar", "Aurora", "Meepsie"}, expected: 4},
 	}
 
 	for _, tc := range cases {
 		got := TraitStrength(c, tc.team)
 		if got != tc.expected {
-			t.Errorf("%s: TraitStrength() = %v, quería %v", tc.name, got, tc.expected)
+			t.Errorf("%s: TraitStrength() = %v, want %v", tc.name, got, tc.expected)
 		}
 	}
 }
@@ -53,14 +53,14 @@ func TestAverageSynergy(t *testing.T) {
 		team     []string
 		expected float64
 	}{
-		{name: "menos de 2 campeones", team: []string{"Illaoi"}, expected: 0},
-		{name: "todos comparten Anima", team: []string{"Illaoi", "Jinx", "Briar"}, expected: 1},
+		{name: "fewer than 2 champions", team: []string{"Illaoi"}, expected: 0},
+		{name: "all share Anima", team: []string{"Illaoi", "Jinx", "Briar"}, expected: 1},
 	}
 
 	for _, tc := range cases {
 		got := AverageSynergy(c, tc.team)
 		if !floatsEqual(got, tc.expected) {
-			t.Errorf("%s: AverageSynergy() = %v, quería %v", tc.name, got, tc.expected)
+			t.Errorf("%s: AverageSynergy() = %v, want %v", tc.name, got, tc.expected)
 		}
 	}
 }
@@ -72,7 +72,7 @@ func TestComputeScoreStrongerBeatsWeaker(t *testing.T) {
 	strong := ComputeScore(c, []string{"Illaoi", "Jinx", "Briar", "Aurora", "Meepsie"}, Owned{})
 
 	if !lexicographicBetter(strong, weak) {
-		t.Errorf("composición de 5 Anima (%+v) debería ganarle a una de 2 (%+v)", strong, weak)
+		t.Errorf("a team of 5 Anima (%+v) should beat one of 2 (%+v)", strong, weak)
 	}
 }
 
@@ -80,12 +80,12 @@ func TestActiveTraits(t *testing.T) {
 	c := buildTestCatalog()
 
 	if got := ActiveTraits(c, []string{"Illaoi", "Jinx"}); len(got) != 0 {
-		t.Errorf("con 2 Anima no debería haber traits activos, hay %v", got)
+		t.Errorf("2 Anima should activate no traits, got %v", got)
 	}
 
 	got := ActiveTraits(c, []string{"Illaoi", "Jinx", "Briar", "Aurora", "Meepsie"})
 	want := ActiveTrait{Name: "Anima", Count: 5, Style: "gold"}
 	if len(got) != 1 || got[0] != want {
-		t.Errorf("ActiveTraits() = %v, quería [%v]", got, want)
+		t.Errorf("ActiveTraits() = %v, want [%v]", got, want)
 	}
 }

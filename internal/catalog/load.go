@@ -41,32 +41,32 @@ func loadFromBytes(champData, traitData []byte) (*Catalog, error) {
 	return c, nil
 }
 
-// Validate revisa que el catálogo sea coherente: costos válidos, traits
-// que existen, y breakpoints ordenados de menor a mayor (el puntaje del
-// motor depende de ese orden). Devuelve todos los problemas, ordenados.
+// Validate checks that the catalog is consistent: valid costs, traits that
+// exist, and breakpoints sorted from lowest to highest, which the engine's
+// scoring relies on. It returns every problem found, sorted.
 func (c *Catalog) Validate() []error {
 	var problems []string
 	for key, champ := range c.Champions {
-		validCost := (champ.Cost >= 1 && champ.Cost <= 5) || (champ.Cost == 7 && champ.Unlockable)
+		validCost := (champ.Cost >= 1 && champ.Cost <= 5) || champ.Cost == 7
 		if !validCost {
-			problems = append(problems, fmt.Sprintf("%s: costo %d inválido (1 a 5, o 7 si es desbloqueable)", key, champ.Cost))
+			problems = append(problems, fmt.Sprintf("%s: invalid cost %d (want 1 to 5, or 7)", key, champ.Cost))
 		}
 		if len(champ.Traits) == 0 {
-			problems = append(problems, fmt.Sprintf("%s: no tiene traits", key))
+			problems = append(problems, fmt.Sprintf("%s: no traits", key))
 		}
 		for _, t := range champ.Traits {
 			if _, ok := c.Traits[t]; !ok {
-				problems = append(problems, fmt.Sprintf("%s: trait desconocido %q", key, t))
+				problems = append(problems, fmt.Sprintf("%s: unknown trait %q", key, t))
 			}
 		}
 	}
 	for key, trait := range c.Traits {
 		if len(trait.Breakpoints) == 0 {
-			problems = append(problems, fmt.Sprintf("trait %s: sin breakpoints", key))
+			problems = append(problems, fmt.Sprintf("trait %s: no breakpoints", key))
 		}
 		for i := 1; i < len(trait.Breakpoints); i++ {
 			if trait.Breakpoints[i].Min <= trait.Breakpoints[i-1].Min {
-				problems = append(problems, fmt.Sprintf("trait %s: breakpoints desordenados", key))
+				problems = append(problems, fmt.Sprintf("trait %s: breakpoints out of order", key))
 				break
 			}
 		}
@@ -83,7 +83,7 @@ func (c *Catalog) Validate() []error {
 //go:embed data/champions.json data/traits.json
 var embeddedData embed.FS
 
-// LoadEmbedded carga el catálogo incluido en el binario desde data/.
+// LoadEmbedded loads the catalog compiled into the binary from data/.
 func LoadEmbedded() (*Catalog, error) {
 	champData, err := embeddedData.ReadFile("data/champions.json")
 	if err != nil {
