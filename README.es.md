@@ -6,6 +6,23 @@ Planificador de escritorio para composiciones de Teamfight Tactics. Eliges un pu
 
 GTB no lee el cliente del juego ni la partida en curso. Solo trabaja con los campeones que ingresas y con datos estáticos del set.
 
+## Cómo ejecutarlo
+
+Necesitas [Go](https://go.dev/dl/) 1.25 o superior, [Node.js](https://nodejs.org) 22.12 o superior, y Windows 10 u 11 con [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), que Windows 11 ya incluye.
+
+```bash
+git clone https://github.com/NaisuG/Golden-Team-Buddy.git
+cd Golden-Team-Buddy
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
+wails dev
+```
+
+La primera vez tarda un poco más porque descarga las dependencias. Si falta algo, `wails doctor` dice qué.
+
+Para obtener un ejecutable, usa `wails build`: queda en `build/bin/`. Wails también funciona en macOS y Linux, pero GTB solo se ha probado en Windows.
+
+Luego haz clic en los campeones para llenar el tablero, clic derecho para mandarlos a la banca, y presiona **Generate variants**.
+
 ## Tecnologías
 
 - Go y [Wails v2](https://wails.io)
@@ -71,11 +88,6 @@ cmd/checkdata/         Ejecuta el motor desde la consola
 ## Desarrollo
 
 ```bash
-wails dev      # abre la app
-wails build    # compila el ejecutable
-```
-
-```bash
 go test ./...
 npm --prefix frontend test
 python -m unittest discover -s scripts/etl
@@ -89,9 +101,7 @@ go run ./cmd/checkdata [-bench clave,clave] [clave ...]
 
 ### Versiones
 
-Al subir un tag como `v2.0.0` se ejecutan los tests, se compila el ejecutable de Windows y se publica en [Releases](https://github.com/NaisuG/Golden-Team-Buddy/releases) (`.github/workflows/release.yml`).
-
-El ejecutable no está firmado, así que Windows SmartScreen avisa la primera vez que se abre. Cada versión incluye el SHA-256 del archivo para comprobar la descarga.
+Por ahora no hay un ejecutable para descargar: GTB se comparte como código fuente. El pipeline para publicarlo está listo en `.github/workflows/release.yml`: al subir un tag como `v2.0.0` se ejecutan los tests, se compila el ejecutable de Windows y se agrega a una release con su SHA-256.
 
 ## Datos
 
@@ -125,7 +135,7 @@ GTB se diseñó en torno a la [política de desarrolladores de TFT](https://supp
 - Muestra varias opciones (varias composiciones y sus alternativas) en vez de dictar una sola jugada.
 - No usa la API de Riot ni claves de API, no muestra win rates y no es comercial.
 
-La política también pide registrar en el [Developer Portal](https://developer.riotgames.com) todo producto que sirva a jugadores, use o no la API.
+La política también pide registrar en el [Developer Portal](https://developer.riotgames.com) todo producto que sirva a jugadores, use o no la API. GTB no está registrado, así que no se distribuye un ejecutable.
 
 ## Aviso legal
 
