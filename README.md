@@ -6,6 +6,15 @@ A desktop planner for Teamfight Tactics compositions. You pick a starting point 
 
 GTB does not read the game client or the match in progress. It only works with the champions you enter and static data about the set.
 
+![A level 7 board with its traits, the bench, the champion pool and the suggested variants](docs/screenshots/planner.png)
+
+*The board and bench in the middle, the traits they activate on the left, and the suggested variants on the right. Each one shows who comes in and who goes out.*
+
+| | |
+| --- | --- |
+| ![The fourth variant, a pivot around the champions on the bench](docs/screenshots/pivot.png) | ![A level 9 board, with 5-cost champions at 15% shop odds](docs/screenshots/level-9.png) |
+| *The pivot: a new team built around the bench, with an equally good alternative.* | *Level 9: the champion pool is grouped by cost and shows the shop odds of the current level.* |
+
 ## Run it
 
 You need [Go](https://go.dev/dl/) 1.25 or later, [Node.js](https://nodejs.org) 22.12 or later, and Windows 10 or 11 with [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 already includes.
@@ -81,6 +90,7 @@ internal/catalog       Data model, loading and validation of the embedded catalo
 internal/engine        Shop odds, scoring, search and board summary
 internal/board         Board and bench
 frontend/              Interface, with its own README
+docs/screenshots/      Images for this README
 scripts/etl/           Data pipeline (etl.py), trait data and tests
 cmd/checkdata/         Runs the engine from the console
 ```

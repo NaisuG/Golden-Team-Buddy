@@ -6,6 +6,15 @@ Planificador de escritorio para composiciones de Teamfight Tactics. Eliges un pu
 
 GTB no lee el cliente del juego ni la partida en curso. Solo trabaja con los campeones que ingresas y con datos estáticos del set.
 
+![Un tablero de nivel 7 con sus traits, la banca, la lista de campeones y las variantes sugeridas](docs/screenshots/planner.png)
+
+*El tablero y la banca al centro, los traits que activan a la izquierda y las variantes sugeridas a la derecha. Cada una muestra quién entra y quién sale.*
+
+| | |
+| --- | --- |
+| ![La cuarta variante, un pivoteo alrededor de los campeones de la banca](docs/screenshots/pivot.png) | ![Un tablero de nivel 9, con campeones de costo 5 al 15% en la tienda](docs/screenshots/level-9.png) |
+| *El pivoteo: un equipo nuevo armado alrededor de la banca, con una alternativa igual de buena.* | *Nivel 9: los campeones se agrupan por costo y muestran las probabilidades de tienda del nivel actual.* |
+
 ## Cómo ejecutarlo
 
 Necesitas [Go](https://go.dev/dl/) 1.25 o superior, [Node.js](https://nodejs.org) 22.12 o superior, y Windows 10 u 11 con [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), que Windows 11 ya incluye.
@@ -81,6 +90,7 @@ internal/catalog       Modelo de datos, carga y validación del catálogo embebi
 internal/engine        Probabilidades de tienda, puntaje, búsqueda y resumen del tablero
 internal/board         Tablero y banca
 frontend/              Interfaz, con su propio README
+docs/screenshots/      Imágenes de este README
 scripts/etl/           Pipeline de datos (etl.py), datos de traits y tests
 cmd/checkdata/         Ejecuta el motor desde la consola
 ```
