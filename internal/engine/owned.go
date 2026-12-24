@@ -2,8 +2,8 @@ package engine
 
 import "github.com/NaisuG/Golden-Team-Buddy/internal/board"
 
-// Owned is what the player already has, split into board and bench: both are free
-// to use, but only the board counts as commitment (see BoardCount).
+// Owned is what the player already has, split into board and bench. Both are free
+// to use. Continuations are built around the board, and the pivot around the bench.
 type Owned struct {
 	Board map[string]bool
 	Bench map[string]bool

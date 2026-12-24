@@ -163,14 +163,23 @@ function showMessage(text, isError = false) {
   variantsOutput.firstElementChild.textContent = text;
 }
 
+function changesHTML(variant) {
+  const line = (label, keys) => keys && keys.length > 0
+    ? `<span class="change ${label.toLowerCase()}">${label}: ${keys.map(nameForKey).join(', ')}</span>`
+    : '';
+  return line('Out', variant.Removed) + line('In', variant.Added);
+}
+
 function variantHTML(variant, label, isChild) {
+  const pivot = variant.Pivot && !isChild ? '<span class="pivot-tag">Pivot</span>' : '';
   const champions = variant.Champions.map(nameForKey).join(', ');
   const traits = (variant.Traits || [])
     .map(t => `<span class="trait-chip ${t.Style}">${t.Count} ${t.Name}</span>`)
     .join('');
   return `
     <div class="variant ${isChild ? 'child' : ''}">
-      <div class="variant-champions"><strong>${label})</strong> ${champions}</div>
+      <div class="variant-champions"><strong>${label})</strong> ${pivot}${champions}</div>
+      <div class="variant-changes">${changesHTML(variant)}</div>
       <div class="variant-traits">${traits}</div>
     </div>`;
 }

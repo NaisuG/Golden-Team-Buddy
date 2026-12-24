@@ -29,7 +29,7 @@ func (a *App) startup(ctx context.Context) {
 	a.catalog = c
 }
 
-// GenerateVariants returns up to three suggested compositions for the given board and bench.
+// GenerateVariants returns the suggested compositions for the given board and bench.
 func (a *App) GenerateVariants(boardChampions []string, benchChampions []string) ([]engine.Variant, error) {
 	brd := board.Board{Champions: boardChampions}
 	bch := board.Bench{Champions: benchChampions}

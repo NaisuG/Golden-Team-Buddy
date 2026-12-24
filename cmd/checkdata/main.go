@@ -1,13 +1,13 @@
 // checkdata runs the engine from the console against the embedded catalog.
 //
-// Usage: go run ./cmd/checkdata [board champion key ...]
+// Usage: go run ./cmd/checkdata [-bench key,key] [board champion key ...]
 // With no arguments it uses the first 1-cost champion, sorted by key.
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
-	"os"
 	"sort"
 	"strings"
 
@@ -17,6 +17,9 @@ import (
 )
 
 func main() {
+	benchFlag := flag.String("bench", "", "bench champion keys, separated by commas")
+	flag.Parse()
+
 	c, err := catalog.LoadEmbedded()
 	if err != nil {
 		log.Fatal(err)
@@ -26,23 +29,37 @@ func main() {
 		fmt.Println("catalog problem:", e)
 	}
 
-	keys := os.Args[1:]
+	keys := flag.Args()
 	if len(keys) == 0 {
 		keys = []string{firstCheapest(c)}
 	}
 	brd := board.Board{Champions: keys}
-	if err := board.Validate(c, brd, board.Bench{}); err != nil {
+	var bch board.Bench
+	if *benchFlag != "" {
+		bch.Champions = strings.Split(*benchFlag, ",")
+	}
+	if err := board.Validate(c, brd, bch); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println("Board:", names(c, keys))
+	fmt.Println("Bench:", names(c, bch.Champions))
 
-	variants := engine.GenerateVariants(c, brd, board.Bench{}, brd.Level())
-	for i, v := range variants {
-		fmt.Printf("\n%d) %s\n   %s\n", i+1, names(c, v.Champions), formatTraits(v.Traits))
+	for i, v := range engine.GenerateVariants(c, brd, bch, brd.Level()) {
+		label := fmt.Sprint(i + 1)
+		if v.Pivot {
+			label += " (pivot)"
+		}
+		printVariant(c, label, v)
 		for j, sub := range v.Children {
-			fmt.Printf("   %d%c) %s\n       %s\n", i+1, rune('a'+j), names(c, sub.Champions), formatTraits(sub.Traits))
+			printVariant(c, fmt.Sprintf("%d%c", i+1, rune('a'+j)), sub)
 		}
 	}
+}
+
+func printVariant(c *catalog.Catalog, label string, v engine.Variant) {
+	fmt.Printf("\n%s) %s\n", label, names(c, v.Champions))
+	fmt.Printf("   out: %s | in: %s\n", names(c, v.Removed), names(c, v.Added))
+	fmt.Printf("   %s | strength %.2f\n", formatTraits(v.Traits), v.Score.Strength)
 }
 
 func firstCheapest(c *catalog.Catalog) string {

@@ -1,17 +1,60 @@
 package engine
 
 import (
+	"math"
 	"sort"
 
 	"github.com/NaisuG/Golden-Team-Buddy/internal/catalog"
 )
 
-// Score is the rating of a composition, one field per criterion. The fields are
-// never added up: see lexicographicBetter.
+// Score is the rating of a composition. The fields are compared one by one, never
+// added up: see lexicographicBetter.
 type Score struct {
-	TraitStrength float64
-	BoardCount    int
-	Synergy       float64
+	Strength float64 // active traits plus the cost of the champions
+	Kept     int     // champions of the starting core that contribute to a trait
+	Synergy  float64 // how well the champions fit together
+}
+
+// maxCostValue caps how much a champion's cost counts, so that 7-costs, which
+// are very hard to get, do not take over every suggestion.
+const maxCostValue = 5
+
+// costWeight is how many points each gold of champion cost is worth at a level.
+//
+// Design decision: a more expensive champion is stronger by itself, and that
+// matters more as the match goes on. At a high level, giving up a 4-cost for a
+// 1-cost is a bad trade even if it completes a trait, and between two champions
+// that activate the same trait the expensive one is better.
+//
+// Algorithm: the weight grows in a straight line with the level. The slope was
+// set by comparing the engine's suggestions with what an experienced player would
+// do (see TestExperiencedPlayerJudgment), not with match data.
+func costWeight(level int) float64 {
+	return 0.1 * float64(level)
+}
+
+// strength adds up the two parts of a team's power: its traits and its cost.
+//
+// Algorithm: decimals carry tiny errors, enough to break a tie between two teams
+// that are worth the same. Every score is rounded so that ties are exact.
+func strength(traits float64, cost, level int) float64 {
+	return roundScore(traits + costWeight(level)*float64(cost))
+}
+
+func roundScore(x float64) float64 {
+	return math.Round(x*1e9) / 1e9
+}
+
+func totalCost(c *catalog.Catalog, championKeys []string) int {
+	total := 0
+	for _, key := range championKeys {
+		total += costValue(c, key)
+	}
+	return total
+}
+
+func costValue(c *catalog.Catalog, championKey string) int {
+	return min(c.Champions[championKey].Cost, maxCostValue)
 }
 
 func traitCounts(c *catalog.Catalog, championKeys []string) map[string]int {
@@ -55,6 +98,9 @@ func breakpointValue(trait catalog.Trait, count int) float64 {
 }
 
 // AverageSynergy is the mean Synergy over every pair of champions.
+//
+// Algorithm: it is rounded because adding the same decimals in a different order
+// can change the last digits, and the order of the champions should not matter.
 func AverageSynergy(c *catalog.Catalog, championKeys []string) float64 {
 	if len(championKeys) < 2 {
 		return 0
@@ -73,21 +119,19 @@ func AverageSynergy(c *catalog.Catalog, championKeys []string) float64 {
 			pairs++
 		}
 	}
-	return total / float64(pairs)
+	return roundScore(total / float64(pairs))
 }
 
-// BoardCount counts the champions already on the board that contribute to an
-// active trait.
+// KeptCount counts the champions of core that are in the team and contribute to
+// an active trait.
 //
-// Design decision: what the player has built should carry weight without
-// blocking a pivot. Only champions that contribute count, so a useless one is not
-// kept just because it is there. The bench gets no preference: it is owned, but
-// the player has not committed to it.
-func BoardCount(c *catalog.Catalog, championKeys []string, onBoard map[string]bool) int {
+// Design decision: only champions that contribute count, so a useless one is not
+// kept just because it was already there.
+func KeptCount(c *catalog.Catalog, championKeys []string, core map[string]bool) int {
 	counts := traitCounts(c, championKeys)
 	count := 0
 	for _, key := range championKeys {
-		if !onBoard[key] {
+		if !core[key] {
 			continue
 		}
 		for _, trait := range c.TraitsOf(key) {
@@ -100,12 +144,12 @@ func BoardCount(c *catalog.Catalog, championKeys []string, onBoard map[string]bo
 	return count
 }
 
-// ComputeScore rates a composition on every criterion.
-func ComputeScore(c *catalog.Catalog, championKeys []string, owned Owned) Score {
+// ComputeScore rates a composition that grew out of core at a given level.
+func ComputeScore(c *catalog.Catalog, championKeys []string, core map[string]bool, level int) Score {
 	return Score{
-		TraitStrength: TraitStrength(c, championKeys),
-		BoardCount:    BoardCount(c, championKeys, owned.Board),
-		Synergy:       AverageSynergy(c, championKeys),
+		Strength: strength(TraitStrength(c, championKeys), totalCost(c, championKeys), level),
+		Kept:     KeptCount(c, championKeys, core),
+		Synergy:  AverageSynergy(c, championKeys),
 	}
 }
 

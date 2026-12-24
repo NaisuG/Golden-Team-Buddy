@@ -2,7 +2,7 @@
 
 [Versión en español](README.es.md)
 
-A desktop planner for Teamfight Tactics compositions. You pick a starting point (champions on your board and bench) and GTB builds up to three compositions to work towards, each with a close alternative, so you can study your options before or after a match.
+A desktop planner for Teamfight Tactics compositions. You pick a starting point (champions on your board and bench) and GTB suggests up to three ways to continue it and, if your bench allows it, one pivot, so you can study your options before or after a match.
 
 GTB does not read the game client or the match in progress. It only works with the champions you enter and static data about the set.
 
@@ -14,22 +14,32 @@ GTB does not read the game client or the match in progress. It only works with t
 
 ## How it works
 
-The engine (`internal/engine`) starts from an empty team and adds one champion at a time with a **beam search**: at each step it keeps the 10 best partial teams instead of only one, so a slower start can still win. Teams are compared criterion by criterion, moving to the next one only on an exact tie:
+The engine (`internal/engine`) suggests two kinds of composition:
 
-1. **Trait strength**: breakpoints actually reached.
-2. **Board kept**: champions already on the board that contribute to an active trait.
+- **Continuations** (up to three) build on the board. The first changes at most one champion, the second two and the third three.
+- **A pivot**, when there are at least two champions on the bench. It is built around at least half of the bench and can drop the whole board.
+
+Each one shows what goes out and what comes in, with an alternative when there is an equally good one.
+
+To build them, it tries every way of choosing which champions stay and fills the remaining slots with a **beam search**: it adds one champion at a time and keeps the 10 best partial teams instead of only one, so a slower start can still win. Teams are compared criterion by criterion, moving to the next one only on an exact tie:
+
+1. **Strength**: breakpoints actually reached, plus the cost of the champions, which weighs more at higher levels.
+2. **Kept**: champions from the starting point that contribute to an active trait.
 3. **Synergy**: average cosine similarity between the champions' trait vectors. These are built by hand from the trait list, they are not learned embeddings.
 
-Only champions that the shop can offer at the current level are considered. The same input always gives the same output.
+Only champions that the shop can offer at the current level are considered. The level is the number of champions on the board, since the game makes you fill it. The same input always gives the same output.
 
 ### Design decisions
 
 | Decision | Why |
 | --- | --- |
 | Traits are all or nothing | In the game, two champions of a trait that needs three give no bonus. Partial credit led to boards full of half-finished traits. |
-| Criteria in a cascade, not a weighted sum | With weights, high synergy could make up for a trait that never activated. |
+| Limited changes to the board | The strongest composition is useless in a match if it means selling everything you have. |
+| The pivot depends on the bench | The champions you keep on the bench are what makes changing direction possible. |
+| Cost counts, more at higher levels | Giving up a 4-cost for a 1-cost late in the match is a bad trade, even if it completes a trait. |
+| Synergy only breaks ties | As part of a weighted sum, it could make up for a trait that never activated. |
 | Board and bench are different things | Benched champions do not activate traits, and having bought one is not a commitment to play it. |
-| Owned champions are never forced in | They compete like any other, so the engine can suggest benching one. |
+| Owned champions are never forced in | The engine can suggest replacing one, within the limit of each composition. |
 | Every champion counts as unlocked | GTB does not model match state, and unlock conditions are met during the match. |
 | Data embedded in the binary | No database, no connection and nothing to install. |
 
@@ -39,9 +49,9 @@ The comments in the engine go into more detail: "Algorithm" explains how a techn
 
 - Every champion is treated as already unlocked. In Set 19, 32 of the 94 only appear after a condition is met during the match, so a suggestion may include one you cannot buy yet.
 - The two versions of Akali can be suggested together, which the game does not allow.
-- The current board weighs little against trait strength, so the engine often suggests changing most of it.
+- The weight of cost was set by judging the suggestions as a player, not with match data.
+- A champion counts as available if the shop can offer it at all, even at 1%. A level 7 suggestion may include a 5-cost.
 - A trait's value depends on the position of its breakpoint, not on its color.
-- The level is taken from the number of champions on the board.
 - K/DA counts star levels in the game. Here each champion counts as one.
 - Baron Nashor takes two team slots in the game. Here he takes one.
 
@@ -72,7 +82,7 @@ python -m unittest discover -s scripts/etl
 Try the engine from the console, with or without a starting board (catalog keys, e.g. `DA_Sett19`):
 
 ```bash
-go run ./cmd/checkdata [key ...]
+go run ./cmd/checkdata [-bench key,key] [key ...]
 ```
 
 ## Data
@@ -104,7 +114,7 @@ The search and scoring algorithms were developed with the help of AI, under my o
 GTB was designed around the [TFT developer policy](https://support-developer.riotgames.com/hc/en-us/articles/22698732381587-Teamfight-Tactics):
 
 - It is meant for use outside a match: it does not read the client, the game's memory or the match state, it is not an overlay, and it does not track opponents.
-- It shows several options (three compositions and their alternatives) instead of dictating a single play.
+- It shows several options (several compositions and their alternatives) instead of dictating a single play.
 - It does not use the Riot API or API keys, does not show win rates, and is not commercial.
 
 Pending before the executable is distributed: registering the product on the [Developer Portal](https://developer.riotgames.com), which the policy requires for any product that serves players, whether or not it uses the API.

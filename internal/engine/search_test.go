@@ -7,13 +7,16 @@ import (
 	"github.com/NaisuG/Golden-Team-Buddy/internal/catalog"
 )
 
-func bestCandidate(t *testing.T, c *catalog.Catalog, line []string) candidateScore {
+// bestAddition returns the strongest way of adding one champion to line.
+func bestAddition(t *testing.T, c *catalog.Catalog, line []string) (string, Score) {
 	t.Helper()
-	ranked := rankedCandidates(c, line, Owned{}, 5, nil)
-	if len(ranked) == 0 {
-		t.Fatal("rankedCandidates returned no candidates")
+	s := newSearch(c, Owned{}, 5)
+	start := team{line, ComputeScore(c, line, nil, 5)}
+	best := s.keepBest(s.extend(start, nil), nil)
+	if len(best) == 0 {
+		t.Fatal("there is no champion to add")
 	}
-	return ranked[0]
+	return best[0].champions[len(line)], best[0].score
 }
 
 func TestTargetSize(t *testing.T) {
@@ -64,7 +67,7 @@ func TestShopOddsAddUpToOne(t *testing.T) {
 	}
 }
 
-func TestRankedCandidatesPicksDoubleBreakpoint(t *testing.T) {
+func TestExtendPicksDoubleBreakpoint(t *testing.T) {
 	c := catalog.New()
 	c.Traits["X"] = catalog.Trait{Key: "X", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 2}}}
 	c.Traits["Y"] = catalog.Trait{Key: "Y", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 1}}}
@@ -73,14 +76,13 @@ func TestRankedCandidatesPicksDoubleBreakpoint(t *testing.T) {
 	c.Champions["B"] = catalog.Champion{Key: "B", Traits: []string{"X", "Y"}}
 	c.Champions["C"] = catalog.Champion{Key: "C", Traits: []string{"X"}}
 
-	best := bestCandidate(t, c, []string{"A"})
-	got, score := best.key, best.score
+	got, score := bestAddition(t, c, []string{"A"})
 
 	if got != "B" {
 		t.Errorf("best candidate = %q, want %q", got, "B")
 	}
-	if score.TraitStrength <= 1 {
-		t.Errorf("TraitStrength after adding %q = %v, want more than 1", got, score.TraitStrength)
+	if score.Strength <= 1 {
+		t.Errorf("strength after adding %q = %v, want more than 1", got, score.Strength)
 	}
 }
 
@@ -94,7 +96,7 @@ func TestBreakpointCrossingBeatsRedundantStacking(t *testing.T) {
 	c.Champions["Redundant"] = catalog.Champion{Key: "Redundant", Traits: []string{"Shared"}}
 	c.Champions["Fresh1"] = catalog.Champion{Key: "Fresh1", Traits: []string{"Fresh"}}
 
-	got := bestCandidate(t, c, []string{"Base1", "Base2"}).key
+	got, _ := bestAddition(t, c, []string{"Base1", "Base2"})
 
 	if got != "Fresh1" {
 		t.Errorf("best candidate = %q, want %q", got, "Fresh1")
@@ -114,27 +116,27 @@ func TestPushingToNextTierBeatsStartingTwoNewTraits(t *testing.T) {
 	c.Champions["NewStart1"] = catalog.Champion{Key: "NewStart1", Traits: []string{"New1"}}
 	c.Champions["NewStart2"] = catalog.Champion{Key: "NewStart2", Traits: []string{"New2"}}
 
-	pushScore := ComputeScore(c, []string{"Base1", "Base2", "ActivePush1", "ActivePush2"}, Owned{})
-	startScore := ComputeScore(c, []string{"Base1", "Base2", "NewStart1", "NewStart2"}, Owned{})
+	pushScore := ComputeScore(c, []string{"Base1", "Base2", "ActivePush1", "ActivePush2"}, nil, 5)
+	startScore := ComputeScore(c, []string{"Base1", "Base2", "NewStart1", "NewStart2"}, nil, 5)
 
-	if pushScore.TraitStrength <= startScore.TraitStrength {
-		t.Errorf("reaching silver (TraitStrength=%v) should beat opening two incomplete traits (TraitStrength=%v)",
-			pushScore.TraitStrength, startScore.TraitStrength)
+	if pushScore.Strength <= startScore.Strength {
+		t.Errorf("reaching silver (strength=%v) should beat opening two incomplete traits (strength=%v)",
+			pushScore.Strength, startScore.Strength)
 	}
 }
 
-func TestBuildLinesLevelZeroAddsNothing(t *testing.T) {
+func TestGrowLevelZeroAddsNothing(t *testing.T) {
 	c := catalog.New()
 	c.Champions["A"] = catalog.Champion{Key: "A"}
 
-	result := buildLines(c, nil, Owned{}, 0, nil)[0]
+	result := newSearch(c, Owned{}, 0).grow(nil, nil, nil)[0]
 
-	if len(result.Champions) != 0 {
-		t.Errorf("at level 0 (target 0) buildLines added %d champions, want 0", len(result.Champions))
+	if len(result.champions) != 0 {
+		t.Errorf("at level 0 (target 0) grow added %d champions, want 0", len(result.champions))
 	}
 }
 
-func TestBuildLinesReachesTargetSize(t *testing.T) {
+func TestGrowReachesTargetSize(t *testing.T) {
 	c := catalog.New()
 	c.Traits["X"] = catalog.Trait{Key: "X", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 2}}}
 	names := []string{"A", "B", "C", "D", "E", "F", "G", "H"}
@@ -142,11 +144,11 @@ func TestBuildLinesReachesTargetSize(t *testing.T) {
 		c.Champions[n] = catalog.Champion{Key: n, Traits: []string{"X"}}
 	}
 
-	result := buildLines(c, nil, Owned{}, 1, nil)[0]
+	result := newSearch(c, Owned{}, 1).grow(nil, nil, nil)[0]
 
 	want := TargetSize(1)
-	if len(result.Champions) != want {
-		t.Errorf("buildLines at level 1 returned %d champions, want %d", len(result.Champions), want)
+	if len(result.champions) != want {
+		t.Errorf("grow at level 1 returned %d champions, want %d", len(result.champions), want)
 	}
 }
 
@@ -181,8 +183,8 @@ func TestGenerateVariantsCanDropAWeakBoardMember(t *testing.T) {
 		c.Champions[n] = catalog.Champion{Key: n, Traits: []string{"X"}}
 	}
 
-	brd := board.Board{Champions: []string{"Useless"}}
-	variants := GenerateVariants(c, brd, board.Bench{}, 1)
+	brd := board.Board{Champions: []string{"A", "B", "C", "Useless"}}
+	variants := GenerateVariants(c, brd, board.Bench{}, 4)
 
 	if len(variants) == 0 {
 		t.Fatal("GenerateVariants returned no variants")
@@ -284,7 +286,7 @@ func TestGenerateVariantsSuppressesDuplicateSubVariant(t *testing.T) {
 	}
 }
 
-func TestBuildLinesFindsOptimumGreedyWouldMiss(t *testing.T) {
+func TestGrowFindsOptimumGreedyWouldMiss(t *testing.T) {
 	c := catalog.New()
 	c.Traits["Seed"] = catalog.Trait{Key: "Seed", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 1}}}
 	c.Traits["Early"] = catalog.Trait{Key: "Early", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 2}}}
@@ -299,11 +301,11 @@ func TestBuildLinesFindsOptimumGreedyWouldMiss(t *testing.T) {
 	c.Champions["LateSeed"] = catalog.Champion{Key: "LateSeed", Traits: []string{"Late1"}}
 	c.Champions["LatePartner"] = catalog.Champion{Key: "LatePartner", Traits: []string{"Late1"}}
 
-	result := buildLines(c, nil, Owned{}, 1, nil)[0]
+	result := newSearch(c, Owned{}, 1).grow(nil, nil, nil)[0]
 
-	if result.Score.TraitStrength != 3 {
-		t.Errorf("buildLines found TraitStrength=%v (%v), want 3",
-			result.Score.TraitStrength, result.Champions)
+	if result.score.Strength != 3 {
+		t.Errorf("grow found strength=%v (%v), want 3",
+			result.score.Strength, result.champions)
 	}
 }
 
@@ -331,25 +333,25 @@ func TestGenerateVariantsFindsDeepTieSubVariant(t *testing.T) {
 	if len(variants[0].Children) != 1 {
 		t.Fatalf("got %d sub-variants, want 1", len(variants[0].Children))
 	}
-	if variants[0].Score.TraitStrength != variants[0].Children[0].Score.TraitStrength {
-		t.Errorf("the sub-variant should tie on TraitStrength with the main one: %v vs %v",
-			variants[0].Score.TraitStrength, variants[0].Children[0].Score.TraitStrength)
+	if variants[0].Score.Strength != variants[0].Children[0].Score.Strength {
+		t.Errorf("the sub-variant should tie on strength with the main one: %v vs %v",
+			variants[0].Score.Strength, variants[0].Children[0].Score.Strength)
 	}
 	if signature(variants[0].Champions) == signature(variants[0].Children[0].Champions) {
 		t.Error("the sub-variant should not be the same composition as the main one")
 	}
 }
 
-func TestRankedCandidatesIsDeterministicOnTies(t *testing.T) {
+func TestExtendIsDeterministicOnTies(t *testing.T) {
 	c := catalog.New()
 	c.Traits["NeedsFour"] = catalog.Trait{Key: "NeedsFour", Breakpoints: []catalog.Breakpoint{{Style: "bronze", Min: 4}}}
 	c.Champions["Amy"] = catalog.Champion{Key: "Amy", Traits: []string{"NeedsFour"}}
 	c.Champions["Zed"] = catalog.Champion{Key: "Zed", Traits: []string{"NeedsFour"}}
 
-	first := bestCandidate(t, c, nil).key
+	first, _ := bestAddition(t, c, nil)
 
 	for i := 0; i < 200; i++ {
-		got := bestCandidate(t, c, nil).key
+		got, _ := bestAddition(t, c, nil)
 		if got != first {
 			t.Fatalf("run %d: best candidate was %q, the first run gave %q", i, got, first)
 		}

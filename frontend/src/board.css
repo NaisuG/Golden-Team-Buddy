@@ -140,6 +140,29 @@
   opacity: 0.85;
 }
 
+.variant-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 4px;
+}
+
+.change.out {
+  color: rgb(255,150,150);
+}
+
+.change.in {
+  color: rgb(150,225,160);
+}
+
+.pivot-tag {
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgb(90,70,160);
+  color: white;
+}
+
 .variant-traits {
   display: flex;
   flex-wrap: wrap;

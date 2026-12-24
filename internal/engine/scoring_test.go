@@ -68,8 +68,8 @@ func TestAverageSynergy(t *testing.T) {
 func TestComputeScoreStrongerBeatsWeaker(t *testing.T) {
 	c := buildTestCatalog()
 
-	weak := ComputeScore(c, []string{"Illaoi", "Jinx"}, Owned{})
-	strong := ComputeScore(c, []string{"Illaoi", "Jinx", "Briar", "Aurora", "Meepsie"}, Owned{})
+	weak := ComputeScore(c, []string{"Illaoi", "Jinx"}, nil, 5)
+	strong := ComputeScore(c, []string{"Illaoi", "Jinx", "Briar", "Aurora", "Meepsie"}, nil, 5)
 
 	if !lexicographicBetter(strong, weak) {
 		t.Errorf("a team of 5 Anima (%+v) should beat one of 2 (%+v)", strong, weak)
@@ -87,5 +87,37 @@ func TestActiveTraits(t *testing.T) {
 	want := ActiveTrait{Name: "Anima", Count: 5, Style: "gold"}
 	if len(got) != 1 || got[0] != want {
 		t.Errorf("ActiveTraits() = %v, want [%v]", got, want)
+	}
+}
+
+func TestStrengthTiesAreExact(t *testing.T) {
+	// 7 points of traits are worth the same as 10 gold at level 7.
+	if a, b := strength(8, 20, 7), strength(1, 30, 7); a != b {
+		t.Errorf("strength(8, 20, 7) = %v and strength(1, 30, 7) = %v should tie", a, b)
+	}
+}
+
+func TestCostMattersMoreAtHigherLevels(t *testing.T) {
+	if low, high := costWeight(3), costWeight(8); low >= high {
+		t.Errorf("costWeight(3) = %v should be lower than costWeight(8) = %v", low, high)
+	}
+}
+
+func TestSevenCostsAreWorthTheSameAsFiveCosts(t *testing.T) {
+	c := catalog.New()
+	c.Champions["Five"] = catalog.Champion{Key: "Five", Cost: 5}
+	c.Champions["Seven"] = catalog.Champion{Key: "Seven", Cost: 7}
+	if costValue(c, "Five") != costValue(c, "Seven") {
+		t.Errorf("costValue: 5-cost = %d, 7-cost = %d, want the same", costValue(c, "Five"), costValue(c, "Seven"))
+	}
+}
+
+func TestKeptCountIgnoresChampionsThatDoNotContribute(t *testing.T) {
+	c := buildTestCatalog()
+	c.Champions["Useless"] = catalog.Champion{Key: "Useless"}
+	core := map[string]bool{"Illaoi": true, "Useless": true}
+
+	if got := KeptCount(c, []string{"Illaoi", "Useless", "Jinx", "Briar"}, core); got != 1 {
+		t.Errorf("KeptCount() = %d, want 1 (only Illaoi contributes)", got)
 	}
 }

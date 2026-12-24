@@ -2,7 +2,7 @@
 
 [English version](README.md)
 
-Planificador de escritorio para composiciones de Teamfight Tactics. Eliges un punto de partida (campeones en tablero y banca) y GTB arma hasta tres composiciones hacia las que avanzar, cada una con una alternativa cercana, para estudiar opciones antes o después de una partida.
+Planificador de escritorio para composiciones de Teamfight Tactics. Eliges un punto de partida (campeones en tablero y banca) y GTB sugiere hasta tres formas de continuarlo y, si tu banca lo permite, un pivoteo, para estudiar opciones antes o después de una partida.
 
 GTB no lee el cliente del juego ni la partida en curso. Solo trabaja con los campeones que ingresas y con datos estáticos del set.
 
@@ -14,22 +14,32 @@ GTB no lee el cliente del juego ni la partida en curso. Solo trabaja con los cam
 
 ## Cómo funciona
 
-El motor (`internal/engine`) parte de un equipo vacío y agrega un campeón a la vez con un **beam search**: en cada paso conserva los 10 mejores equipos parciales en vez de uno solo, así que un comienzo más lento todavía puede ganar. Los equipos se comparan criterio por criterio, y solo se pasa al siguiente si hay empate exacto:
+El motor (`internal/engine`) sugiere dos tipos de composición:
 
-1. **Fuerza de traits**: breakpoints que realmente se alcanzan.
-2. **Tablero conservado**: campeones que ya están en el tablero y aportan a un trait activo.
+- **Continuaciones** (hasta tres), que parten del tablero. La primera cambia como máximo un campeón, la segunda dos y la tercera tres.
+- **Un pivoteo**, cuando hay al menos dos campeones en la banca. Se arma alrededor de al menos la mitad de la banca y puede soltar todo el tablero.
+
+Cada una muestra quién sale y quién entra, con una alternativa cuando hay otra igual de buena.
+
+Para armarlas, prueba todas las formas de elegir qué campeones se quedan y llena los espacios restantes con un **beam search**: agrega un campeón a la vez y conserva los 10 mejores equipos parciales en vez de uno solo, así que un comienzo más lento todavía puede ganar. Los equipos se comparan criterio por criterio, y solo se pasa al siguiente si hay empate exacto:
+
+1. **Fuerza**: breakpoints que realmente se alcanzan, más el costo de los campeones, que pesa más a niveles altos.
+2. **Conservados**: campeones del punto de partida que aportan a un trait activo.
 3. **Sinergia**: similitud coseno promedio entre los vectores de traits de los campeones. Se construyen a mano desde la lista de traits, no son embeddings entrenados.
 
-Solo se consideran campeones que la tienda puede ofrecer al nivel actual. La misma entrada da siempre la misma salida.
+Solo se consideran campeones que la tienda puede ofrecer al nivel actual. El nivel es la cantidad de campeones en el tablero, porque el juego te obliga a llenarlo. La misma entrada da siempre la misma salida.
 
 ### Decisiones de diseño
 
 | Decisión | Por qué |
 | --- | --- |
 | Los traits son todo o nada | En el juego, dos campeones de un trait que necesita tres no dan ningún bono. Dar puntaje parcial llevaba a tableros llenos de traits a medias. |
-| Criterios en cascada, no suma ponderada | Con pesos, una sinergia alta podía compensar un trait que nunca se activó. |
+| Cambios limitados al tablero | La composición más fuerte no sirve en una partida si implica vender todo lo que tienes. |
+| El pivoteo depende de la banca | Los campeones que guardas en la banca son los que permiten cambiar de dirección. |
+| El costo cuenta, y más a niveles altos | Cambiar un campeón de costo 4 por uno de costo 1 al final de la partida es mal negocio, aunque complete un trait. |
+| La sinergia solo desempata | Dentro de una suma ponderada podía compensar un trait que nunca se activó. |
 | Tablero y banca son cosas distintas | Los campeones en banca no activan traits, y haber comprado uno no obliga a jugarlo. |
-| Los campeones que ya tienes no se fuerzan | Compiten como cualquier otro, así que el motor puede sugerir mandar uno a la banca. |
+| Los campeones que ya tienes no se fuerzan | El motor puede sugerir reemplazar uno, dentro del límite de cada composición. |
 | Todos los campeones cuentan como desbloqueados | GTB no modela el estado de la partida, y las condiciones de desbloqueo se cumplen durante ella. |
 | Datos embebidos en el binario | Sin base de datos, sin conexión y sin nada que instalar. |
 
@@ -39,9 +49,9 @@ Los comentarios del motor entran en más detalle: "Algorithm" explica cómo func
 
 - Todos los campeones se tratan como ya desbloqueados. En el Set 19, 32 de los 94 solo aparecen al cumplir una condición durante la partida, así que una sugerencia puede incluir uno que todavía no puedes comprar.
 - Las dos versiones de Akali pueden sugerirse juntas, algo que el juego no permite.
-- El tablero actual pesa poco frente a la fuerza de traits, así que el motor suele sugerir cambiar la mayor parte.
+- El peso del costo se ajustó evaluando las sugerencias como jugador, no con datos de partidas.
+- Un campeón cuenta como disponible si la tienda puede ofrecerlo, aunque sea con 1%. Una sugerencia de nivel 7 puede incluir uno de costo 5.
 - El valor de un trait depende de la posición del breakpoint, no de su color.
-- El nivel se toma de la cantidad de campeones en el tablero.
 - En el juego, K/DA cuenta niveles de estrella. Aquí cada campeón cuenta como uno.
 - En el juego, Baron Nashor ocupa dos espacios del equipo. Aquí ocupa uno.
 
@@ -72,7 +82,7 @@ python -m unittest discover -s scripts/etl
 Para probar el motor desde la consola, con o sin tablero inicial (keys del catálogo, ej. `DA_Sett19`):
 
 ```bash
-go run ./cmd/checkdata [key ...]
+go run ./cmd/checkdata [-bench clave,clave] [clave ...]
 ```
 
 ## Datos
@@ -104,7 +114,7 @@ Los algoritmos de búsqueda y puntaje se desarrollaron con ayuda de IA, bajo mis
 GTB se diseñó en torno a la [política de desarrolladores de TFT](https://support-developer.riotgames.com/hc/en-us/articles/22698732381587-Teamfight-Tactics):
 
 - Está pensado para usarse fuera de la partida: no lee el cliente, la memoria del juego ni el estado de la partida, no es un overlay y no sigue a los rivales.
-- Muestra varias opciones (tres composiciones y sus alternativas) en vez de dictar una sola jugada.
+- Muestra varias opciones (varias composiciones y sus alternativas) en vez de dictar una sola jugada.
 - No usa la API de Riot ni claves de API, no muestra win rates y no es comercial.
 
 Pendiente antes de distribuir el ejecutable: registrar el producto en el [Developer Portal](https://developer.riotgames.com), que la política exige a todo producto que sirva a jugadores, use o no la API.

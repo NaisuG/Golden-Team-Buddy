@@ -42,8 +42,8 @@ export namespace engine {
 	    }
 	}
 	export class Score {
-	    TraitStrength: number;
-	    BoardCount: number;
+	    Strength: number;
+	    Kept: number;
 	    Synergy: number;
 	
 	    static createFrom(source: any = {}) {
@@ -52,14 +52,17 @@ export namespace engine {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.TraitStrength = source["TraitStrength"];
-	        this.BoardCount = source["BoardCount"];
+	        this.Strength = source["Strength"];
+	        this.Kept = source["Kept"];
 	        this.Synergy = source["Synergy"];
 	    }
 	}
 	export class Variant {
 	    Champions: string[];
+	    Added: string[];
+	    Removed: string[];
 	    Traits: ActiveTrait[];
+	    Pivot: boolean;
 	    Score: Score;
 	    Children: Variant[];
 	
@@ -70,7 +73,10 @@ export namespace engine {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Champions = source["Champions"];
+	        this.Added = source["Added"];
+	        this.Removed = source["Removed"];
 	        this.Traits = this.convertValues(source["Traits"], ActiveTrait);
+	        this.Pivot = source["Pivot"];
 	        this.Score = this.convertValues(source["Score"], Score);
 	        this.Children = this.convertValues(source["Children"], Variant);
 	    }
