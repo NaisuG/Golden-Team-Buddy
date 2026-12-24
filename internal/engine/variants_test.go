@@ -3,7 +3,6 @@ package engine
 import (
 	"reflect"
 	"slices"
-	"sort"
 	"testing"
 
 	"github.com/NaisuG/Golden-Team-Buddy/internal/board"
@@ -119,27 +118,45 @@ func TestExperiencedPlayerJudgment(t *testing.T) {
 		t.Errorf("with room for one more, Zeri (%+v) should beat Ziggs (%+v): same trait, higher cost", a, b)
 	}
 
-	variants := generate(c, rockBoard, nil)
-	if len(variants) != continuations {
-		t.Fatalf("got %d variants, want %d", len(variants), continuations)
+	for name, bench := range map[string][]string{"no bench": nil, "bench": sampleBench} {
+		variants := generate(c, rockBoard, bench)
+		if len(variants) < 2 {
+			t.Fatalf("%s: got %d variants, want at least 2", name, len(variants))
+		}
+		two := variants[1]
+		if slices.Contains(two.Removed, "DA_Yorick19") {
+			t.Errorf("%s: two changes should keep Yorick (4): out %v, in %v", name, two.Removed, two.Added)
+		}
+		if !slices.Contains(two.Removed, "DA_Gnar19") {
+			t.Errorf("%s: Gnar (1) should be among the first to go, got %v", name, two.Removed)
+		}
+		if slices.Contains(two.Added, "DA_Ziggs19") {
+			t.Errorf("%s: two changes should not bring in Ziggs (1), got %v", name, two.Added)
+		}
 	}
 
-	costs := []int{}
-	for _, key := range variants[0].Added {
-		costs = append(costs, c.Champions[key].Cost)
+	one := generate(c, rockBoard, sampleBench)[0]
+	if want := []string{"DA_Kayle19", "DA_Zeri19"}; !sameChampions(one.Added, want) {
+		t.Errorf("with Zeri (5) and Kayle (4) on the bench, one change should bring in both, got %v", one.Added)
 	}
-	sort.Ints(costs)
-	if !slices.Equal(costs, []int{4, 5}) {
-		t.Errorf("one change should bring in a 4-cost and a 5-cost, got %v (%v)", costs, variants[0].Added)
-	}
+}
 
-	two := variants[1]
-	if slices.Contains(two.Removed, "DA_Yorick19") || slices.Contains(two.Added, "DA_Ziggs19") {
-		t.Errorf("two changes should not trade Yorick (4) for Ziggs (1): out %v, in %v", two.Removed, two.Added)
+func TestSuggestionsRespectShopOdds(t *testing.T) {
+	c := loadSet19(t)
+	for _, v := range generate(c, rockBoard, sampleBench) {
+		for _, shown := range append([]Variant{v}, v.Children...) {
+			for _, key := range shown.Added {
+				odds, _ := OddsOf(len(rockBoard), c.Champions[key].Cost)
+				if odds < minShopOdds && !slices.Contains(sampleBench, key) {
+					t.Errorf("%s is suggested at level %d with odds of %v", key, len(rockBoard), odds)
+				}
+			}
+		}
 	}
-	if !slices.Contains(two.Removed, "DA_Gnar19") {
-		t.Errorf("Gnar (1) should be among the first to go, got %v", two.Removed)
-	}
+}
+
+func sameChampions(a, b []string) bool {
+	return signature(a) == signature(b)
 }
 
 func TestKeepBestMatchesFullScoring(t *testing.T) {

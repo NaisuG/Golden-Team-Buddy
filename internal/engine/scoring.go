@@ -30,7 +30,7 @@ const maxCostValue = 5
 // set by comparing the engine's suggestions with what an experienced player would
 // do (see TestExperiencedPlayerJudgment), not with match data.
 func costWeight(level int) float64 {
-	return 0.1 * float64(level)
+	return 0.13 * float64(level)
 }
 
 // strength adds up the two parts of a team's power: its traits and its cost.

@@ -27,7 +27,7 @@ Para armarlas, prueba todas las formas de elegir qué campeones se quedan y llen
 2. **Conservados**: campeones del punto de partida que aportan a un trait activo.
 3. **Sinergia**: similitud coseno promedio entre los vectores de traits de los campeones. Se construyen a mano desde la lista de traits, no son embeddings entrenados.
 
-Solo se consideran campeones que la tienda puede ofrecer al nivel actual. El nivel es la cantidad de campeones en el tablero, porque el juego te obliga a llenarlo. La misma entrada da siempre la misma salida.
+Solo se consideran campeones cuyo costo tiene al menos 5% de probabilidad por espacio de tienda al nivel actual, además de los que ya están en el tablero o la banca. El nivel es la cantidad de campeones en el tablero, porque el juego te obliga a llenarlo. La misma entrada da siempre la misma salida.
 
 ### Decisiones de diseño
 
@@ -40,6 +40,7 @@ Solo se consideran campeones que la tienda puede ofrecer al nivel actual. El niv
 | La sinergia solo desempata | Dentro de una suma ponderada podía compensar un trait que nunca se activó. |
 | Tablero y banca son cosas distintas | Los campeones en banca no activan traits, y haber comprado uno no obliga a jugarlo. |
 | Los campeones que ya tienes no se fuerzan | El motor puede sugerir reemplazar uno, dentro del límite de cada composición. |
+| No se sugieren costos con menos de 5% en la tienda | Un plan no debería depender de una tienda con suerte. Los campeones que ya tienes siempre se consideran. |
 | Todos los campeones cuentan como desbloqueados | GTB no modela el estado de la partida, y las condiciones de desbloqueo se cumplen durante ella. |
 | Datos embebidos en el binario | Sin base de datos, sin conexión y sin nada que instalar. |
 
@@ -50,7 +51,7 @@ Los comentarios del motor entran en más detalle: "Algorithm" explica cómo func
 - Todos los campeones se tratan como ya desbloqueados. En el Set 19, 32 de los 94 solo aparecen al cumplir una condición durante la partida, así que una sugerencia puede incluir uno que todavía no puedes comprar.
 - Las dos versiones de Akali pueden sugerirse juntas, algo que el juego no permite.
 - El peso del costo se ajustó evaluando las sugerencias como jugador, no con datos de partidas.
-- Un campeón cuenta como disponible si la tienda puede ofrecerlo, aunque sea con 1%. Una sugerencia de nivel 7 puede incluir uno de costo 5.
+- Las probabilidades de tienda solo deciden qué campeones se consideran. Entre esos, no se prefiere al más probable.
 - El valor de un trait depende de la posición del breakpoint, no de su color.
 - En el juego, K/DA cuenta niveles de estrella. Aquí cada campeón cuenta como uno.
 - En el juego, Baron Nashor ocupa dos espacios del equipo. Aquí ocupa uno.

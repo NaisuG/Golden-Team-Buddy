@@ -27,7 +27,7 @@ To build them, it tries every way of choosing which champions stay and fills the
 2. **Kept**: champions from the starting point that contribute to an active trait.
 3. **Synergy**: average cosine similarity between the champions' trait vectors. These are built by hand from the trait list, they are not learned embeddings.
 
-Only champions that the shop can offer at the current level are considered. The level is the number of champions on the board, since the game makes you fill it. The same input always gives the same output.
+Only champions whose cost has at least a 5% chance per shop slot at the current level are considered, plus the ones already on the board or bench. The level is the number of champions on the board, since the game makes you fill it. The same input always gives the same output.
 
 ### Design decisions
 
@@ -40,6 +40,7 @@ Only champions that the shop can offer at the current level are considered. The 
 | Synergy only breaks ties | As part of a weighted sum, it could make up for a trait that never activated. |
 | Board and bench are different things | Benched champions do not activate traits, and having bought one is not a commitment to play it. |
 | Owned champions are never forced in | The engine can suggest replacing one, within the limit of each composition. |
+| Costs under 5% in the shop are not suggested | A plan should not depend on a lucky shop. Champions you already have are always considered. |
 | Every champion counts as unlocked | GTB does not model match state, and unlock conditions are met during the match. |
 | Data embedded in the binary | No database, no connection and nothing to install. |
 
@@ -50,7 +51,7 @@ The comments in the engine go into more detail: "Algorithm" explains how a techn
 - Every champion is treated as already unlocked. In Set 19, 32 of the 94 only appear after a condition is met during the match, so a suggestion may include one you cannot buy yet.
 - The two versions of Akali can be suggested together, which the game does not allow.
 - The weight of cost was set by judging the suggestions as a player, not with match data.
-- A champion counts as available if the shop can offer it at all, even at 1%. A level 7 suggestion may include a 5-cost.
+- Shop odds only decide which champions are considered. Among those, a more likely one is not preferred.
 - A trait's value depends on the position of its breakpoint, not on its color.
 - K/DA counts star levels in the game. Here each champion counts as one.
 - Baron Nashor takes two team slots in the game. Here he takes one.

@@ -30,28 +30,37 @@ func TestTargetSize(t *testing.T) {
 	}
 }
 
-func TestIsReachableIgnoresOwnedRegardlessOfCost(t *testing.T) {
+func TestOwnedChampionsAreAlwaysReachable(t *testing.T) {
 	c := catalog.New()
 	c.Champions["Pricey"] = catalog.Champion{Key: "Pricey", Cost: 5}
 
 	if isReachable(c, "Pricey", Owned{}, 1) {
 		t.Error("Pricey (cost 5) should not be reachable at level 1 when not owned")
 	}
-	owned := Owned{Bench: map[string]bool{"Pricey": true}}
-	if !isReachable(c, "Pricey", owned, 1) {
-		t.Error("Pricey should be reachable once owned, whatever its cost")
+	for name, owned := range map[string]Owned{
+		"board": {Board: map[string]bool{"Pricey": true}},
+		"bench": {Bench: map[string]bool{"Pricey": true}},
+	} {
+		if !isReachable(c, "Pricey", owned, 1) {
+			t.Errorf("Pricey should be reachable when it is on the %s, whatever its cost", name)
+		}
 	}
 }
 
-func TestSevenCostsUseFiveCostOdds(t *testing.T) {
+func TestIsReachableNeedsEnoughOdds(t *testing.T) {
 	c := catalog.New()
-	c.Champions["Baron"] = catalog.Champion{Key: "Baron", Cost: 7}
+	c.Champions["Four"] = catalog.Champion{Key: "Four", Cost: 4}
+	c.Champions["Five"] = catalog.Champion{Key: "Five", Cost: 5}
+	c.Champions["Seven"] = catalog.Champion{Key: "Seven", Cost: 7}
 
-	if isReachable(c, "Baron", Owned{}, 6) {
-		t.Error("a 7-cost should not be reachable at level 6, where 5-costs do not appear")
-	}
-	if !isReachable(c, "Baron", Owned{}, 7) {
-		t.Error("a 7-cost should be reachable at level 7, like a 5-cost")
+	// The first level where the shop offers each cost at 5% or more. 7-costs
+	// share the odds of 5-costs.
+	for key, from := range map[string]int{"Four": 6, "Five": 9, "Seven": 9} {
+		for level := 1; level <= 10; level++ {
+			if got, want := isReachable(c, key, Owned{}, level), level >= from; got != want {
+				t.Errorf("%s at level %d: isReachable = %v, want %v", key, level, got, want)
+			}
+		}
 	}
 }
 

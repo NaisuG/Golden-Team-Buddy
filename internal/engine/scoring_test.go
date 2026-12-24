@@ -91,9 +91,9 @@ func TestActiveTraits(t *testing.T) {
 }
 
 func TestStrengthTiesAreExact(t *testing.T) {
-	// 7 points of traits are worth the same as 10 gold at level 7.
-	if a, b := strength(8, 20, 7), strength(1, 30, 7); a != b {
-		t.Errorf("strength(8, 20, 7) = %v and strength(1, 30, 7) = %v should tie", a, b)
+	// 13 points of traits are worth the same as 10 gold at level 10.
+	if a, b := strength(14, 20, 10), strength(1, 30, 10); a != b {
+		t.Errorf("strength(14, 20, 10) = %v and strength(1, 30, 10) = %v should tie", a, b)
 	}
 }
 

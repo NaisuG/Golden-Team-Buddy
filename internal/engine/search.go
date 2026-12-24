@@ -45,11 +45,18 @@ func TargetSize(level int) int {
 	}
 }
 
-// isReachable tells if a champion can be part of a line: the player has it, or
-// the shop can offer it at this level.
+// minShopOdds is the lowest chance per shop slot for a cost to be suggested.
+const minShopOdds = 0.05
+
+// isReachable tells if a champion can be part of a line: the player has it, on the
+// board or the bench, or the shop offers its cost often enough at this level.
+//
+// Design decision: a cost with less than 5% per slot is not suggested, because a
+// plan should not depend on a lucky shop. Once the player has the champion, the
+// odds stop mattering and it is used like any other.
 //
 // Design decision: reachability is a filter, not part of the score. A champion
-// that cannot appear is discarded, instead of making a line slightly worse.
+// that is out of reach is discarded, instead of making a line slightly worse.
 //
 // Design decision: every champion is treated as unlocked. Set 19 hides some until
 // a condition is met during the match, and GTB does not model match state.
@@ -65,7 +72,7 @@ func isReachable(c *catalog.Catalog, key string, owned Owned, level int) bool {
 	if !ok {
 		return true
 	}
-	return odds > 0
+	return odds >= minShopOdds
 }
 
 // lexicographicBetter compares two scores criterion by criterion, and only moves
