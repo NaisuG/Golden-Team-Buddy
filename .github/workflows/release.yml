@@ -1,0 +1,68 @@
+# Builds the Windows executable when a version tag is pushed (v2.0.0) and publishes
+# it in Releases.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Test
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          go test ./...
+          npm --prefix frontend ci
+          npm --prefix frontend test
+
+      # The same version as go.mod, so that the CLI and the library match.
+      - name: Install Wails
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = go list -m -f "{{.Version}}" github.com/wailsapp/wails/v2
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$version"
+
+      - name: Build
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $config = Get-Content wails.json -Raw | ConvertFrom-Json
+          $config.info.productVersion = $env:GITHUB_REF_NAME.TrimStart("v")
+          $config | ConvertTo-Json -Depth 10 | Set-Content wails.json
+          wails build -clean -trimpath -platform windows/amd64
+
+      - name: Package
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = "golden-team-buddy-$env:GITHUB_REF_NAME-windows.zip"
+          Compress-Archive -Path build/bin/golden-team-buddy.exe, README.md, README.es.md -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Set-Content "$zip.sha256"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $zip = "golden-team-buddy-$env:GITHUB_REF_NAME-windows.zip"
+          gh release create $env:GITHUB_REF_NAME $zip "$zip.sha256" --verify-tag --generate-notes --title "Golden Team Buddy $env:GITHUB_REF_NAME"

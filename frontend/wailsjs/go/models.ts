@@ -129,6 +129,7 @@ export namespace engine {
 		    return a;
 		}
 	}
+	
 	export class Variant {
 	    Champions: string[];
 	    Added: string[];

@@ -87,6 +87,12 @@ Try the engine from the console, with or without a starting board (catalog keys,
 go run ./cmd/checkdata [-bench key,key] [key ...]
 ```
 
+### Releases
+
+Pushing a tag such as `v2.0.0` runs the tests, builds the Windows executable and publishes it in [Releases](https://github.com/NaisuG/Golden-Team-Buddy/releases) (`.github/workflows/release.yml`).
+
+The executable is not signed, so Windows SmartScreen warns the first time it is opened. Each release includes the SHA-256 of the file to check the download.
+
 ## Data
 
 The catalog in `internal/catalog/data/` is generated with:
@@ -119,7 +125,7 @@ GTB was designed around the [TFT developer policy](https://support-developer.rio
 - It shows several options (several compositions and their alternatives) instead of dictating a single play.
 - It does not use the Riot API or API keys, does not show win rates, and is not commercial.
 
-Pending before the executable is distributed: registering the product on the [Developer Portal](https://developer.riotgames.com), which the policy requires for any product that serves players, whether or not it uses the API.
+The policy also asks for any product that serves players to be registered on the [Developer Portal](https://developer.riotgames.com), whether or not it uses the API.
 
 ## Legal
 

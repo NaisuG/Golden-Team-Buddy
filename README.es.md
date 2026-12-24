@@ -87,6 +87,12 @@ Para probar el motor desde la consola, con o sin tablero inicial (keys del catá
 go run ./cmd/checkdata [-bench clave,clave] [clave ...]
 ```
 
+### Versiones
+
+Al subir un tag como `v2.0.0` se ejecutan los tests, se compila el ejecutable de Windows y se publica en [Releases](https://github.com/NaisuG/Golden-Team-Buddy/releases) (`.github/workflows/release.yml`).
+
+El ejecutable no está firmado, así que Windows SmartScreen avisa la primera vez que se abre. Cada versión incluye el SHA-256 del archivo para comprobar la descarga.
+
 ## Datos
 
 El catálogo de `internal/catalog/data/` se genera con:
@@ -119,7 +125,7 @@ GTB se diseñó en torno a la [política de desarrolladores de TFT](https://supp
 - Muestra varias opciones (varias composiciones y sus alternativas) en vez de dictar una sola jugada.
 - No usa la API de Riot ni claves de API, no muestra win rates y no es comercial.
 
-Pendiente antes de distribuir el ejecutable: registrar el producto en el [Developer Portal](https://developer.riotgames.com), que la política exige a todo producto que sirva a jugadores, use o no la API.
+La política también pide registrar en el [Developer Portal](https://developer.riotgames.com) todo producto que sirva a jugadores, use o no la API.
 
 ## Aviso legal
 

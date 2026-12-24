@@ -9,5 +9,12 @@
   "author": {
     "name": "NaisuG",
     "email": "freddy.gabriel.galarza@gmail.com"
+  },
+  "info": {
+    "companyName": "NaisuG",
+    "productName": "Golden Team Buddy",
+    "productVersion": "2.0.0",
+    "copyright": "Copyright 2026 NaisuG",
+    "comments": "Planner for Teamfight Tactics compositions"
   }
 }
